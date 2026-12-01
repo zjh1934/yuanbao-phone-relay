@@ -522,3 +522,4 @@
 {"ts":1796157114783,"level":"I","tag":"relay","msg":"本轮工具字典 [dispatch_task, add_to_task, answer_task, cancel_task]"}
 {"ts":1796157114784,"level":"I","tag":"relay","msg":"请求 4bbe5e0bd62e4e27mx55kjny 写入中（messages=1, tools=4）"}
 {"ts":1796157117242,"level":"I","tag":"relay","msg":"请求 4bbe5e0bd62e4e27mx55kjny 已进仓，等回执"}
+{"ts":1796158069539,"level":"I","tag":"start","msg":"devlog 启动，每 3 分钟追加上传"}
