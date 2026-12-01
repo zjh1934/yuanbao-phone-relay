@@ -581,3 +581,6 @@
 {"ts":1796161291204,"level":"I","tag":"relay","msg":"旁支 side_other\/14cb5f658d7546admx581zfm 已进仓并回仓"}
 {"ts":1796161297293,"level":"I","tag":"relay","msg":"旁支 side_other\/d49595368cf3444dmx581zib 已进仓并回仓"}
 {"ts":1796161302852,"level":"I","tag":"relay","msg":"请求 f14da54a747d49camx581zk1 已进仓，等回执"}
+{"ts":1796161840414,"level":"I","tag":"relay","msg":"请求 f14da54a747d49camx581zk1 收到回执（parts=2）"}
+{"ts":1796161840415,"level":"I","tag":"relay","msg":"下发工具 phone_back {\"reason\":\"退出会员开通弹窗\"}"}
+{"ts":1796161840415,"level":"I","tag":"relay","msg":"上一步工具结果 {\"ok\":true,\"found\":false,\"reason\":\"not_found\",\"message\":\"The described element was not found on the screen. Try another description or pass the exact on-screen label as text, look with phone_describe,"}
