@@ -18,7 +18,15 @@ python3 desk.py join __TID__
 python3 desk.py read
 python3 desk.py write '<JSON>'
 
-read 把这一轮摊开给你：角色说明全文、能用的工具、对话、上一步结果全文（控件树的 ref、snapshotId 都在里面），截图自动落盘，请打开亲眼看。拿不准参数用 python3 desk.py schema <名字>，内容长用 stream 分几段，不确定格式先 check。
+read 把这一轮摊开给你。最前面那段【角色说明 system 全文】就是 Mika 给这一轮的全部规矩：要不要出 tool_call、出哪一个、工具结果回来下一步怎么接、什么时候可以收尾，全写在里面，先读完它再动笔。后面是这一轮能用的工具、对话、上一步结果全文（控件树的 ref、snapshotId 都在里面），截图自动落盘，请打开亲眼看。拿不准参数用 python3 desk.py schema <名字>，内容长用 stream 分几段，不确定格式先 check。
+
+一件活不是一轮就完：前台那一轮通常只有 4 个工具，派下去之后，Mika 会开后台执行轮，tools 换成几十个 phone_*，system 也整段换掉。所以**每一轮都照这一轮 read 出来的那一份**，绝不沿用上一轮的印象，也别只记一个 rid。
+
+交完回执立刻跑：
+
+python3 desk.py wait
+
+它会自动等下一轮写进仓，一到就把整轮（含新的 system 全文、工具、上一步工具结果）重新摊开，接着干。不要自己写循环去守旧 rid、也不要拿旧 rid 字符串反复比对 —— 那样会守着已经过去的那一轮，错过早就生成好的下一步。暂时没新轮次它会明确告诉你，不会抛异常，也不会拿模板凑一份。
 
 回执形状：
 

@@ -12,6 +12,7 @@
   python3 desk.py init '<TOKEN>' <TID>   # 只跑一次，凭据落本地
   python3 desk.py join <TID>            # 认领这个窗口（只记本地，不抢单）
   python3 desk.py read                  # 读这一轮（匿名、零配额）
+  python3 desk.py wait                  # 交完回执后自动等下一轮，到了立刻整轮摊开
   python3 desk.py write '<JSON>'        # 交回执
   python3 desk.py check '<JSON>'        # 只校验格式
   python3 desk.py schema <工具名>       # 查这一轮某个工具的参数
@@ -216,11 +217,27 @@ def clean_words(s):
 
 
 def user_text(page):
+    """取真正的用户那一句。
+
+    Mika 每轮会在 messages 末尾追加 [Current background, ...] / <context ...> /
+    <request ...> 这类运行时注入，它们 role 也是 User 但不是用户说的话。
+    之前从后往前取，把背景文本当成「用户这一句」，打工对话会看到莫名其妙的一句。
+    """
+    import re
+    skip = ('[Current background', '<context', '<request', '[System',
+            '[Runtime', 'Current screenshot for the observation above')
     for m in reversed(page.get("messages", [])):
-        if m.get("role") == "USER" or m.get("role") == "user":
-            return "".join(p.get("text", "") for p in m.get("parts", [])
-                           if p.get("type") == "text")
-    return page.get("user", "")
+        if not (m.get("role") or "").lower().startswith("user"):
+            continue
+        t = "".join(p.get("text", "") for p in m.get("parts", [])
+                    if p.get("type") == "text").strip()
+        if not t or any(t.startswith(x) for x in skip):
+            continue
+        return t
+    u = (page.get("user") or "").strip()
+    if u and not any(u.startswith(x) for x in skip):
+        return u
+    return ""
 
 
 def is_gone(t):
@@ -235,17 +252,30 @@ def is_gone(t):
 def build_view(page, t):
     """把这一轮摊开打印。messages 一字不裁，截图落盘。"""
     out = []
+    names = [x.get("name") for x in page.get("tools", [])]
+    is_bg = any(str(n).startswith("phone_") for n in names)
     out.append("=" * 64)
     out.append("窗口 tid : %s" % t)
     out.append("本轮 rid : %s" % page.get("rid", ""))
     out.append("第几步   : %s" % page.get("task_step", 1))
     out.append("任务状态 : %s" % json.dumps(page.get("task_state"), ensure_ascii=False))
     out.append("=" * 64)
-    out.append("\n【这一轮的角色说明 system 全文】（按它来写这一轮）\n")
+    out.append("""
+【先读这一段 · 每一轮都要重新读】
+下面【system 全文】就是 Mika 给这一轮的全部规矩：要不要出 tool_call、
+出哪一个、工具结果回来下一步怎么接、什么时候可以收尾，全写在里面。
+它不是上一轮的副本 —— 前台轮通常只有 4 个工具，任务一旦派下去，
+下一轮会换成几十个 phone_* 工具的后台执行轮，system 也整段换掉。
+所以每一轮都照「这一轮 read 出来的那一份」来，绝不沿用上一轮的印象。
+交完回执不是结束：立刻 python3 desk.py wait（或再 read 一次），
+新轮次到了就整段摊开，接着干，别自己拿旧 rid 死等。
+本轮工具数 %d，%s。
+""" % (len(names), "这是后台执行轮，直接出真正动作" if is_bg else "这是前台轮，按规矩派活"))
+    out.append("【这一轮的角色说明 system 全文】（按它来写这一轮）\n")
     out.append(page.get("system", "") or "（与上一轮相同）")
     out.append("\n\n【这一轮能用的工具 tools】\n")
     out.append(json.dumps(page.get("tools", []), ensure_ascii=False, indent=2))
-    out.append("\n【用户这一句】\n%s" % (page.get("user") or clean_words(user_text(page))))
+    out.append("\n【用户这一句】\n%s" % (clean_words(user_text(page)) or "（见下方 messages）"))
     out.append("\n【messages 全文：含上一步工具结果、控件树 ref / snapshotId】\n")
     for i, m in enumerate(page.get("messages", [])):
         parts = []
@@ -317,6 +347,41 @@ def validate_reply(o):
         except Exception:
             return False, "参数不是 JSON"
     return True, "OK"
+
+
+def cmd_wait(args):
+    """交完回执后自动等下一轮；一到就把整轮（含 system 全文 / tools / 工具结果）摊开。
+
+    打工对话不用自己写 sleep 循环、也不要只比对 rid 字符串 —— 那样会守着旧 rid
+    错过已经生成的新一轮。这里盯 rid 和 messages，变了立刻完整打印。
+    """
+    t = tid()
+    if not t:
+        print("还没认领窗口。")
+        return 1
+    try:
+        limit = int(args[0]) if args else 20
+    except Exception:
+        limit = 20
+    limit = max(1, min(limit, 60))
+    first = raw_json("threads/%s/next_round.json" % t) or {}
+    rid0 = first.get("rid")
+    n0 = len(first.get("messages") or [])
+    print("已交的轮次 %s，等 Mika 把工具结果 / 下一轮写进仓…" % str(rid0)[:20])
+    for i in range(limit):
+        time.sleep(4)
+        page = raw_json("threads/%s/next_round.json" % t)
+        if not isinstance(page, dict):
+            continue
+        rid1, n1 = page.get("rid"), len(page.get("messages") or [])
+        if (rid1 and rid1 != rid0) or (rid1 == rid0 and n1 != n0):
+            print("\n新轮次到了（rid %s → %s）：" % (str(rid0)[:16], str(rid1)[:16]))
+            print(build_view(page, t))
+            return 0
+        if i % 5 == 4:
+            print("  …还在等（%ds），没抛异常也没拿模板凑" % ((i + 1) * 4))
+    print("暂时还是同一轮。稍后再 wait / read，别硬交重复回执。")
+    return 0
 
 
 def cmd_check(args):
@@ -423,7 +488,7 @@ def main():
     cmd, args = sys.argv[1], sys.argv[2:]
     table = {
         "init": cmd_init, "join": cmd_join, "release": cmd_release,
-        "read": cmd_read, "write": cmd_write, "check": cmd_check,
+        "read": cmd_read, "wait": cmd_wait, "write": cmd_write, "check": cmd_check,
         "schema": cmd_schema, "stream": cmd_stream, "invites": cmd_invites,
     }
     fn = table.get(cmd)
