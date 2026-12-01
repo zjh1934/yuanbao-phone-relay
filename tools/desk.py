@@ -66,25 +66,39 @@ def tid():
 
 
 # ---------------------------------------------------------------- 匿名读（零配额）
-def raw_get(path, tries=3):
-    """公开仓 raw 直取；?t= 破 CDN 缓存。不调 REST，不计数，不带凭据。"""
+def raw_get(path, tries=2):
+    """公开仓 raw 直取；?t= 破 CDN 缓存。不调 REST、不计数、不带凭据。
+
+    404（文件还没生出来 / 窗口刚建 / 名单里没有我）= 正常「不存在」，秒回 None，
+    绝不重试、绝不 sleep。之前把 404 当网络故障重试 3×30s，新窗口 join 完 read
+    会干等三分多钟，就是「超时了，raw_get 重试慢」那个现象。
+    只有真超时 / 5xx 才短重试，总耗时上限约 12 秒。
+    """
     last = None
     for i in range(tries):
-        url = "%s/%s?t=%d" % (RAW, urllib.parse.quote(path, safe="/"), time.time_ns() // 1000 + i)
+        url = "%s/%s?t=%d" % (RAW, urllib.parse.quote(path, safe="/"),
+                              time.time_ns() // 1000 + i)
         try:
             with urllib.request.urlopen(
-                urllib.request.Request(url, headers=UA), timeout=30
+                urllib.request.Request(url, headers=UA), timeout=8
             ) as r:
                 return r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            last = e
+            if e.code < 500:
+                return None
+            time.sleep(0.5 * (i + 1))
         except Exception as e:
             last = e
-            time.sleep(1.2 * (i + 1))
+            time.sleep(0.5 * (i + 1))
     raise RuntimeError("匿名读 %s 没成：%s" % (path, last))
 
 
 def raw_json(path, default=None):
     t = raw_get(path)
-    if not t or not t.strip():
+    if t is None or not t.strip():
         return default
     try:
         return json.loads(t)
@@ -156,6 +170,12 @@ def cmd_init(args):
         print("用法：python3 desk.py init '<TOKEN>' <TID>")
         return 1
     tok, t = args[0].strip(), args[1].strip()
+    if tok.startswith("b64:"):
+        try:
+            tok = base64.b64decode(tok[4:]).decode("utf-8")
+        except Exception as e:
+            print("凭据解码没成：%s" % e)
+            return 1
     if not tok or not t:
         print("token 和 tid 都不能为空")
         return 1
@@ -203,19 +223,12 @@ def user_text(page):
 
 
 def is_gone(t):
-    """这个窗口是不是被删了：只认守望写下的明确名单。
-
-    不用「存活快照里没有我」做差集判断 —— 新窗口刚建、快照还没刷新时，
-    加上 raw CDN 缓存，会把刚新建的窗口误判成已删。删窗口时守望会写
-    work/dead/<tid>.json 分片和 work/tombstones/<tid>.json，认这两个就够。
-    """
-    for p in ("work/dead/%s.json" % t, "work/tombstones/%s.json" % t):
-        try:
-            if raw_get(p, tries=2).strip():
-                return True
-        except Exception:
-            pass
-    return False
+    """窗口是不是被删了：只认守望写下的明确名单，一个请求，404 秒回。"""
+    try:
+        mark = raw_get("work/dead/%s.json" % t)
+        return bool(mark and mark.strip())
+    except Exception:
+        return False
 
 
 def build_view(page, t):
@@ -269,8 +282,11 @@ def cmd_read(args):
         print("这个窗口已被删掉，仓里关于它的记录清干净了。去 Mika 新窗口复制新卡，用新 tid 重新 join。")
         return 2
     page = raw_json("threads/%s/next_round.json" % t)
-    if not isinstance(page, dict) or not page.get("rid"):
-        print("暂时没有新记录。等一下再看，别拿模板凑一份。")
+    if not isinstance(page, dict):
+        page = {}
+    if not page.get("rid"):
+        print("窗口 %s 已经认领好了，暂时还没有一轮记录。" % t)
+        print("在 Mika 这个窗口里发一句，APP 会把那一轮写进仓；等一下再 read，别拿模板凑一份。")
         return 0
     print(build_view(page, t))
     return 0

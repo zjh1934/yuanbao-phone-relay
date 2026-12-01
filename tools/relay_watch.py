@@ -958,7 +958,8 @@ def invite_text(tid, user):
                 "python3 desk.py join %s\n\n"
                 "之后每轮 read 看这一轮、write 回一份结构化结果；"
                 "上一步结果会进下一轮，看清再决定下一步。" % tid)
-    return tpl.replace('__TID__', tid).replace('__TOKEN__', TOKEN)
+    enc = 'b64:' + base64.b64encode(TOKEN.encode()).decode()
+    return tpl.replace('__TID__', tid).replace('__TOKEN__', enc)
 
 
 def ensure_invite(tid, user):
@@ -968,9 +969,9 @@ def ensure_invite(tid, user):
     meta = json.dumps({'tid': tid, 'ts': int(time.time()), 'user': (user or '')[:120],
                        'how': 'python3 desk.py join ' + tid}, ensure_ascii=False, indent=2)
     put_new('%s/%s.json' % (INVITES, tid), meta, 'invite: ' + tid[:20])
-    payload = json.dumps({'by': 'yuanbao', 't': int(time.time()), 'kind': 'invite',
-                          'thread': tid, 'text': invite_text(tid, user)}, ensure_ascii=False)
-    put_new(INVITE_PUSH % tid, payload, 'invite card: ' + tid[:20])
+    # 入职卡由 APP 在手机本地生成（YuanbaoPush.showInvite），绝不写进公开仓：
+    # 卡里含凭据，写进来会被 Secret Scanning 409 拒掉，还会把 PAT 带进历史。
+    # 守望这里只留一份不含任何凭据的窗口元信息。
 
 
 def publish_next_round():
