@@ -1,1 +1,0 @@
-{"id": "916c4cb924054a90mx53sm24", "by": "desk", "thread": "23ba3693-333f-4741-97f0-75b79304d992", "parts": [{"type": "text", "text": "我这就去和豆包一问一答聊三轮，开始了。"}, {"type": "tool_call", "id": "c1", "name": "dispatch_task", "arguments": "{\"words\":\"去和豆包你问我答三轮\",\"note\":\"用户希望我和豆包连续进行三轮你问我答式的互动。需要打开豆包并依次完成三轮问答，期间按对方回复接话。\",\"title\":\"和豆包问答三轮\"}"}], "stop_reason": "ToolUse"}
