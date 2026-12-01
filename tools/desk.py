@@ -9,7 +9,8 @@
   并发带 sha 的 PUT 还会 409 把某一轮整个打断 —— 34 工具的那一轮直接丢在仓外。
 
   desk.py read 按文件名顺序列出 rounds/，取最早一个还没有回执的轮次，
-  整轮摊开。并发轮次一个不丢，按序处理。
+  整轮摊开。并发轮次一个不丢，按序处理。若 APP 漏写了 rounds/（同分支
+  并发 PUT 撞 409），会从 model/inbox 匿名兜底捞出属于这个窗口的轮次。
 
 读写分离：
   读轮次内容走 raw 匿名直取（不调 REST、不计数、不带凭据）；
@@ -45,6 +46,7 @@ AUTH_FILE = ".yuanbao_auth"
 DONE_FILE = ".yuanbao_done"      # 本地记已交回执的 rid，不等 CDN 刷新
 ETAG_FILE = ".yuanbao_etag"      # 目录清单的 ETag：304 不计费，省 PAT
 ROUNDS_CACHE = ".yuanbao_rounds" # 304 时复用的轮次文件名列表
+INBOX_CACHE = ".yuanbao_inbox"   # 从 model/inbox 兜底捞到的轮次（rid -> ts）
 FRAMES = "frames"
 UA = {"User-Agent": "yuanbao-desk/1.0"}
 
@@ -154,7 +156,7 @@ def tid():
 
 
 # ---------------------------------------------------------------- 匿名读（零配额）
-def raw_get(path, tries=2):
+def raw_get(path, tries=2, timeout=8):
     """公开仓 raw 直取；?t= 破 CDN 缓存。不调 REST、不计数、不带凭据。
 
     永不抛异常：404 = 正常「不存在」秒回；超时/5xx 短重试一次，还不行返回 None。
@@ -164,7 +166,7 @@ def raw_get(path, tries=2):
                               time.time_ns() // 1000 + i)
         try:
             with urllib.request.urlopen(
-                urllib.request.Request(url, headers=UA), timeout=8
+                urllib.request.Request(url, headers=UA), timeout=timeout
             ) as r:
                 return r.read().decode("utf-8", "replace")
         except urllib.error.HTTPError as e:
@@ -221,7 +223,7 @@ def api_call(path, method="GET", body=None, tok=None, etag=None):
         return -1, {"message": str(e)}, None
 
 
-def list_rounds(t):
+def list_rounds(t, fresh=False):
     """列出这个窗口所有轮次文件，按文件名（含 seq）升序。
 
     唯一需要凭据「列目录」的地方。加 If-None-Match 条件请求：
@@ -232,8 +234,8 @@ def list_rounds(t):
         return []
     key = "threads/%s/rounds" % t
     st = load_etag()
-    c, d, newtag = api_call(key, etag=st.get(key))
-    if c == 304:
+    c, d, newtag = api_call(key, etag=None if fresh else st.get(key))
+    if c == 304 and not fresh:
         try:
             return json.load(open(ROUNDS_CACHE, encoding="utf-8"))
         except Exception:
@@ -253,6 +255,133 @@ def list_rounds(t):
     return names
 
 
+def read_page(path):
+    """读一份轮次页，优先带凭据的 contents GET：实时、无 CDN 缓存延迟，
+    一次只读本窗口那 1~3 个文件，配额开销极小。失败再退回匿名 raw。"""
+    if token():
+        c, d, _ = api_call(path)
+        if c == 200 and isinstance(d, dict) and d.get("content"):
+            try:
+                p = json.loads(base64.b64decode(d["content"]).decode("utf-8", "replace"))
+                if isinstance(p, dict) and p.get("rid"):
+                    return p
+            except Exception:
+                pass
+    return raw_json(path)
+
+
+def load_inbox_cache():
+    try:
+        d = json.load(open(INBOX_CACHE, encoding="utf-8"))
+        if isinstance(d, dict):
+            return d
+    except Exception:
+        return {}
+    return {}
+
+
+def save_inbox_cache(d):
+    try:
+        with open(INBOX_CACHE, "w", encoding="utf-8") as f:
+            json.dump(d, f)
+    except Exception:
+        pass
+
+
+def inbox_pages(t):
+    """兜底：APP 把请求写进 model/inbox 却没写成 rounds/ 时（并发 409 被吞），
+    从 inbox 里把属于这个窗口、还没回执的轮次捞出来，补成一份可读的 page。
+
+    省 PAT / 省时间三件事：
+    · 列目录带 ETag，没变 304 直接不扫；
+    · 本地记「已看过的文件名 + 属于本窗口的 rid」，只扫新增文件，单次上限 60 个；
+    · 读每个文件走公开 raw 匿名直取、并发 20 路、单次 6 秒超时，零 REST 配额。
+    """
+    import concurrent.futures
+    key = "model/inbox"
+    st = load_etag()
+    c, d, newtag = api_call(key, etag=st.get(key))
+    if c == 304:
+        return []
+    if c != 200 or not isinstance(d, list):
+        return []
+    if newtag:
+        st[key] = newtag
+        save_etag(st)
+    names = [x.get("name", "") for x in d if x.get("name", "").endswith(".json")]
+    if not names:
+        return []
+    seen = load_inbox_cache()
+    todo = [n for n in names if n not in seen][:40]
+    # 已在缓存里、且判定属于本窗口的轮次，直接复用（不重复读文件）
+    out = []
+    for n, v in list(seen.items()):
+        if isinstance(v, dict) and v.get("thread") == t:
+            rid = n[:-5]
+            if not has_reply(rid):
+                out.append((rid, v))
+
+    def one(n):
+        rid = n[:-5]
+        try:
+            txt = raw_get("model/inbox/%s" % n, tries=1, timeout=6)
+            if not txt:
+                return n, None                      # CDN 偶发超时，下次再试
+            o = json.loads(txt)
+            if not isinstance(o, dict) or o.get("thread") != t:
+                return n, "skip"                    # 不是本窗口，记下来别再读
+            page = dict(o)
+            page["rid"] = rid
+            page["seq"] = o.get("ts", 0) * 1000
+            page.setdefault("task_step", 1)
+            page.setdefault("task_state", {"status": "working", "step": 1})
+            page.setdefault("output_shape", {})
+            page.setdefault("user", "")
+            page["from_inbox"] = True
+            return n, page
+        except Exception:
+            return n, None
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=20) as ex:
+        for n, r in ex.map(one, todo):
+            if r is None:
+                continue                            # 失败不记，下次重试
+            if r == "skip":
+                seen[n] = "skip"
+            else:
+                seen[n] = r
+                if not has_reply(r.get("rid", "")):
+                    out.append((r["rid"], r))
+    save_inbox_cache(seen)
+    return out
+
+
+def all_pending(t, fresh=False):
+    """合并两处来源，按 (seq, rid) 升序去重。
+
+    rounds/ 是主路径；model/inbox 是兜底 —— APP 万一漏写一轮，这一轮也不会丢。
+    """
+    items = {}
+    for name in list_rounds(t, fresh=fresh):
+        m = re.match(r"^\d+-(.+)\.json$", name)
+        rid = m.group(1) if m else name[:-5]
+        page = read_page("threads/%s/rounds/%s" % (t, name))
+        if isinstance(page, dict) and page.get("rid") and not has_reply(page["rid"]):
+            items[page["rid"]] = (page.get("seq") or page.get("ts") or 0,
+                                  name, page)
+    # 兜底只在主路径里没有待办时才跑：rounds 正常时一次都不扫 inbox，
+    # 避免为了「万一漏写」把 128 个文件全读一遍。
+    if not items:
+        try:
+            for rid, page in inbox_pages(t):
+                if rid not in items and not has_reply(rid):
+                    items[rid] = (page.get("seq") or page.get("ts") or 0,
+                                  "inbox:%s" % rid, page)
+        except Exception:
+            pass
+    return [v for _, v in sorted(items.items(), key=lambda kv: (kv[1][0], kv[0]))]
+
+
 def has_reply(rid):
     """这一轮是不是已经交过回执了。
 
@@ -264,22 +393,19 @@ def has_reply(rid):
     return raw_get("model/outbox/%s.json" % rid, tries=1) is not None
 
 
-def next_pending(t, skip_rid=None):
-    """取最早一个还没回执的轮次，返回 (文件名, 内容 dict)。
+def next_pending(t, skip_rid=None, fresh=False):
+    """取最早一个还没回执的轮次，返回 (来源名, 内容 dict)。
 
+    来源含 rounds/ 主路径和 model/inbox 兜底，按序合并、不丢轮次。
     skip_rid：刚交完回执那一轮，CDN 可能还没刷出来，跳过它继续找下一个。
     """
-    for name in list_rounds(t):
-        # 文件名形如 0000001796153059123-<rid>.json
-        m = re.match(r"^\d+-(.+)\.json$", name)
-        rid = m.group(1) if m else name[:-5]
+    for _, name, page in all_pending(t, fresh=fresh):
+        rid = page.get("rid", "")
         if skip_rid and rid == skip_rid:
             continue
         if has_reply(rid):
             continue
-        page = raw_json("threads/%s/rounds/%s" % (t, name))
-        if isinstance(page, dict) and page.get("rid"):
-            return name, page
+        return name, page
     return None, None
 
 
@@ -349,7 +475,7 @@ def cmd_join(args):
 
 
 def cmd_release(args):
-    for p in (AUTH_FILE, DONE_FILE, ETAG_FILE, ROUNDS_CACHE):
+    for p in (AUTH_FILE, DONE_FILE, ETAG_FILE, ROUNDS_CACHE, INBOX_CACHE):
         if os.path.exists(p):
             os.remove(p)
     print("已退出这个窗口。")
@@ -456,8 +582,8 @@ def cmd_read(args):
     if not ok:
         print(msg)
         return 2
-    pending = list_rounds(t)
-    name, page = next_pending(t)
+    pending = [p for _, _, p in all_pending(t, fresh=True)]
+    name, page = next_pending(t, fresh=True)
     if not page:
         # 兼容旧版单份 next_round.json（还没升级 APP 的窗口）
         legacy = raw_json("threads/%s/next_round.json" % t)
@@ -468,7 +594,7 @@ def cmd_read(args):
         print("在 Mika 这个窗口里发一句，APP 会把那一轮写进仓；等一下再 read，别拿模板凑一份。")
         return 0
     try:
-        pos = pending.index(name) + 1
+        pos = [p.get("rid") for p in pending].index(page.get("rid")) + 1
     except ValueError:
         pos = 1
     print(build_view(page, t, pos, len(pending)))
@@ -481,7 +607,7 @@ def current_page():
     t = tid()
     if not t:
         return None, None, None
-    name, page = next_pending(t)
+    name, page = next_pending(t, fresh=True)
     if page:
         return t, page, name
     legacy = raw_json("threads/%s/next_round.json" % t)

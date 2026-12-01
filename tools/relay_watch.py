@@ -1395,8 +1395,9 @@ def once():
     """APP 直供下一轮，守望不再扫 inbox。
 
     高频「列 model/inbox + 带 PAT」是配额与风控的根源：一小时能把 5000 烧到 0。
-    现在 APP 每轮直接写 threads/<tid>/next_round.json，打工对话走公开 raw 匿名读
-    （零凭据、零 REST 配额），守望只剩「删掉窗口后清理仓」这一件低频活。
+    现在 APP 每轮只新建 threads/<tid>/rounds/<seq>-<rid>.json（append-only），
+    打工对话走公开 raw 匿名读（零凭据、零 REST 配额）；若 APP 漏写一轮，desk.py
+    会从 model/inbox 匿名兜底捞出，不劳守望。守望只剩「删掉窗口后清理仓」这一件低频活。
     POLL=60 → 本地每分钟一次 GC；Actions 每 5 分钟一次。gc_once 内容没变化时
     几乎不发请求（快照 hash 相同直接返回）。
     """
