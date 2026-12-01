@@ -517,3 +517,4 @@
 {"ts":1796155911471,"level":"I","tag":"relay","msg":"请求 8abe11528d1a4425mx54ur6f 写入中（messages=1, tools=4）"}
 {"ts":1796155914057,"level":"I","tag":"relay","msg":"请求 8abe11528d1a4425mx54ur6f 已进仓，等回执"}
 {"ts":1796155914934,"level":"I","tag":"relay","msg":"对话快照：2 个"}
+{"ts":1796156045754,"level":"I","tag":"relay","msg":"对话已删，墓碑已写、存活快照已更新：0b5f6de3-d61a-404a-b654-b8ee363ad5f7"}
