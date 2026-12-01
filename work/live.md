@@ -1,12 +1,8 @@
-# 在岗 · 多对话
+# 在岗说明
 
-守望进程不退出。一个打工对话认领一个 Mika 对话，互不串台。
-只有元宝这边写 `work/STOP.json` 才停。
+一个 Mika 对话窗口 = 一个 tid = 一张入职卡。新对话用卡上的编号和短码 join，只处理这个窗口的轮次。
 
-| 对话 | 认领 | 当前轮 | 待办 |
-|---|---|---|---|
-| `6e0c2bf7-9272-4c39-8985-bf6a` | **没人认领** | 无 | 0 |
-| `_legacy` | `desk-7b35688` | 无 | 0 |
+仓里 `threads/<tid>/rounds/` 是 append-only 轮次流水；`threads/<tid>/task.json` 是跨轮目标清单。
+`desk.py wait` 默认在岗 120 分钟，等待预算用完不等于任务完成。
 
-空着的对话列在 `work/unclaimed.json`：`python3 desk.py claim` 领一个。
-
+守望只做「删掉窗口后清理仓」这一件低频活，不参与轮次投递，也不扫 inbox。
