@@ -615,3 +615,4 @@
 {"ts":1796162337734,"level":"I","tag":"relay","msg":"请求 d93689b31ca34298mx58ohmu 写入中（messages=21, tools=70）"}
 {"ts":1796162342880,"level":"I","tag":"relay","msg":"请求 d93689b31ca34298mx58ohmu 已进仓，等回执"}
 {"ts":1796162395052,"level":"I","tag":"relay","msg":"旁支 side_other\/d2a8e0eec2814360mx58pnim 已进仓并回仓"}
+{"ts":1796164117137,"level":"I","tag":"start","msg":"devlog 启动，每 3 分钟追加上传"}
