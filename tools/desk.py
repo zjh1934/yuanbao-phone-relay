@@ -73,12 +73,12 @@ def raw_get(path, tries=3):
         url = "%s/%s?t=%d" % (RAW, urllib.parse.quote(path, safe="/"), time.time_ns() // 1000 + i)
         try:
             with urllib.request.urlopen(
-                urllib.request.Request(url, headers=UA), timeout=25
+                urllib.request.Request(url, headers=UA), timeout=30
             ) as r:
                 return r.read().decode("utf-8", "replace")
         except Exception as e:
             last = e
-            time.sleep(0.4 * (i + 1))
+            time.sleep(1.2 * (i + 1))
     raise RuntimeError("匿名读 %s 没成：%s" % (path, last))
 
 
@@ -203,27 +203,18 @@ def user_text(page):
 
 
 def is_gone(t):
-    """这个窗口是不是已被用户在 Mika 里删掉（公开仓匿名读，零配额）。"""
-    try:
-        if raw_get("work/dead/%s.json" % t).strip():
-            return True
-    except Exception:
-        pass
-    try:
-        conv = raw_json("work/conversations.json")
-        if isinstance(conv, dict) and conv.get("by") == "mika-app":
-            alive = conv.get("alive")
-            if isinstance(alive, list) and alive and t not in {str(x) for x in alive}:
-                # 快照之后新建的窗口不算删
-                try:
-                    inv = raw_json("work/invites/%s.json" % t)
-                    if inv and int(inv.get("ts", 0)) >= int(conv.get("ts", 0)) - 5:
-                        return False
-                except Exception:
-                    pass
+    """这个窗口是不是被删了：只认守望写下的明确名单。
+
+    不用「存活快照里没有我」做差集判断 —— 新窗口刚建、快照还没刷新时，
+    加上 raw CDN 缓存，会把刚新建的窗口误判成已删。删窗口时守望会写
+    work/dead/<tid>.json 分片和 work/tombstones/<tid>.json，认这两个就够。
+    """
+    for p in ("work/dead/%s.json" % t, "work/tombstones/%s.json" % t):
+        try:
+            if raw_get(p, tries=2).strip():
                 return True
-    except Exception:
-        pass
+        except Exception:
+            pass
     return False
 
 
