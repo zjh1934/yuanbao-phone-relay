@@ -69,12 +69,12 @@ def tid():
 def raw_get(path, tries=2):
     """公开仓 raw 直取；?t= 破 CDN 缓存。不调 REST、不计数、不带凭据。
 
-    404（文件还没生出来 / 窗口刚建 / 名单里没有我）= 正常「不存在」，秒回 None，
-    绝不重试、绝不 sleep。之前把 404 当网络故障重试 3×30s，新窗口 join 完 read
-    会干等三分多钟，就是「超时了，raw_get 重试慢」那个现象。
-    只有真超时 / 5xx 才短重试，总耗时上限约 12 秒。
+    永不抛异常：
+      404（文件还没生出来 / 窗口刚建 / 名单里没有我）= 正常「不存在」，秒回 None；
+      超时 / 5xx = CDN 抽一下，短重试一次，还不行也返回 None（当「暂时没活」）。
+    之前把 404 和超时都当故障重试 3×30s，新窗口 join 完 read 干等三分多钟，
+    就是「超时了，raw_get 重试慢」那个现象。总耗时上限约 11 秒。
     """
-    last = None
     for i in range(tries):
         url = "%s/%s?t=%d" % (RAW, urllib.parse.quote(path, safe="/"),
                               time.time_ns() // 1000 + i)
@@ -86,18 +86,19 @@ def raw_get(path, tries=2):
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
-            last = e
             if e.code < 500:
                 return None
-            time.sleep(0.5 * (i + 1))
-        except Exception as e:
-            last = e
-            time.sleep(0.5 * (i + 1))
-    raise RuntimeError("匿名读 %s 没成：%s" % (path, last))
+            time.sleep(0.4)
+        except Exception:
+            time.sleep(0.4)
+    return None
 
 
 def raw_json(path, default=None):
-    t = raw_get(path)
+    try:
+        t = raw_get(path)
+    except Exception:
+        return default
     if t is None or not t.strip():
         return default
     try:
