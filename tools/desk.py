@@ -43,6 +43,8 @@ RAW = "https://raw.githubusercontent.com/%s/%s" % (REPO, BRANCH)
 API = "https://api.github.com/repos/%s/contents" % REPO
 AUTH_FILE = ".yuanbao_auth"
 DONE_FILE = ".yuanbao_done"      # 本地记已交回执的 rid，不等 CDN 刷新
+ETAG_FILE = ".yuanbao_etag"      # 目录清单的 ETag：304 不计费，省 PAT
+ROUNDS_CACHE = ".yuanbao_rounds" # 304 时复用的轮次文件名列表
 FRAMES = "frames"
 UA = {"User-Agent": "yuanbao-desk/1.0"}
 
@@ -86,6 +88,61 @@ def mark_done(rid):
         os.chmod(DONE_FILE, 0o600)
     except Exception:
         pass
+
+
+def load_etag():
+    try:
+        return json.load(open(ETAG_FILE, encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def save_etag(d):
+    try:
+        with open(ETAG_FILE, "w", encoding="utf-8") as f:
+            json.dump(d, f)
+    except Exception:
+        pass
+
+
+def window_info(t):
+    """匿名 raw 读这个窗口的凭证（APP 开窗口时只新建一次，不含凭据）。
+
+    这就是「卡 ↔ 窗口」的匹配点：卡上印的短码必须和仓里这份一致。
+    不存在 = 卡贴错了 / 窗口已被删，立刻说清，不再空等 80 秒。
+    """
+    v = raw_json("threads/%s/window.json" % t)
+    if isinstance(v, dict) and v.get("code"):
+        return v
+    return None
+
+
+def alive_snapshot():
+    """APP 维护的存活窗口快照，公开仓匿名可读。"""
+    v = raw_json("work/conversations.json")
+    if isinstance(v, dict) and isinstance(v.get("alive"), list):
+        return v["alive"]
+    return []
+
+
+def window_check(t, code=None, quiet=False):
+    """返回 (ok, 提示)。join/read 都先过这一关。"""
+    w = window_info(t)
+    if w is None:
+        alive = alive_snapshot()
+        hint = ""
+        if alive:
+            hint = "仓里现在活着的窗口：" + ", ".join(
+                "%s（短码 %s）" % (a, a[:8]) for a in alive[:5])
+        return False, ("卡上的窗口 %s 在仓里不存在（多半是已被删，或这张卡来自旧窗口）。"
+                       "去 Mika 当前窗口复制气泡里那张新卡，用上面的编号重新 join。" % t
+                       + (" " + hint if hint else ""))
+    if code and w.get("code") != code:
+        return False, ("短码对不上：卡上是 %s，仓里这个窗口是 %s。"
+                       "别用旧卡，去 Mika 当前窗口复制那张。" % (code, w.get("code")))
+    if not quiet:
+        return True, "窗口 %s 已核对（短码 %s）" % (t, w.get("code"))
+    return True, ""
 
 
 def token():
@@ -133,7 +190,7 @@ def raw_json(path, default=None):
 
 
 # ---------------------------------------------------------------- 带凭据的 REST（只用于列目录 / 交回执）
-def api_call(path, method="GET", body=None, tok=None):
+def api_call(path, method="GET", body=None, tok=None, etag=None):
     url = API + "/" + urllib.parse.quote(path, safe="/")
     headers = {
         "Authorization": "Bearer " + (tok or token()),
@@ -147,31 +204,53 @@ def api_call(path, method="GET", body=None, tok=None):
     req = urllib.request.Request(url, data=data, method=method, headers=headers)
     if data is not None:
         req.add_header("Content-Type", "application/json")
+    if etag:
+        req.add_header("If-None-Match", etag)
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
-            return r.status, json.loads(r.read() or b"{}")
+            body_out = json.loads(r.read() or b"{}")
+            return r.status, body_out, r.headers.get("ETag")
     except urllib.error.HTTPError as e:
+        if e.code == 304:
+            return 304, {}, e.headers.get("ETag") or etag
         try:
-            return e.code, json.loads(e.read())
+            return e.code, json.loads(e.read()), None
         except Exception:
-            return e.code, {}
+            return e.code, {}, None
     except Exception as e:
-        return -1, {"message": str(e)}
+        return -1, {"message": str(e)}, None
 
 
 def list_rounds(t):
     """列出这个窗口所有轮次文件，按文件名（含 seq）升序。
 
-    这是唯一需要凭据去「列目录」的地方，一轮一次，配额开销极小。
-    目录不存在返回空列表（新窗口刚建、还没发过话）。
+    唯一需要凭据「列目录」的地方。加 If-None-Match 条件请求：
+    目录没变时 GitHub 回 304，**不消耗 core 配额**，直接复用本地缓存。
+    wait 里反复查目录就从「每 4 秒烧一次 PAT」变成「只有真变了才计费一次」。
     """
     if not token():
         return []
-    c, d = api_call("threads/%s/rounds" % t)
+    key = "threads/%s/rounds" % t
+    st = load_etag()
+    c, d, newtag = api_call(key, etag=st.get(key))
+    if c == 304:
+        try:
+            return json.load(open(ROUNDS_CACHE, encoding="utf-8"))
+        except Exception:
+            return []
     if c != 200 or not isinstance(d, list):
         return []
-    names = [x.get("name", "") for x in d if x.get("name", "").endswith(".json")]
-    return sorted(names)
+    names = sorted(x.get("name", "") for x in d
+                   if x.get("name", "").endswith(".json"))
+    if newtag:
+        st[key] = newtag
+        save_etag(st)
+    try:
+        with open(ROUNDS_CACHE, "w", encoding="utf-8") as f:
+            json.dump(names, f)
+    except Exception:
+        pass
+    return names
 
 
 def has_reply(rid):
@@ -208,7 +287,7 @@ def next_pending(t, skip_rid=None):
 def put_new(path, content, msg):
     """只新建，不覆盖。同一轮重复交不会把回执改掉。"""
     for attempt in range(3):
-        c, _ = api_call(path)
+        c, _, _ = api_call(path)
         if c == 200:
             return "skip"
         body = {
@@ -216,7 +295,7 @@ def put_new(path, content, msg):
             "content": base64.b64encode(content.encode("utf-8")).decode(),
             "branch": BRANCH,
         }
-        c2, _ = api_call(path, "PUT", body)
+        c2, _, _ = api_call(path, "PUT", body)
         if c2 in (200, 201, 204):
             return "created"
         if c2 in (409, 422):
@@ -252,17 +331,25 @@ def cmd_init(args):
 
 def cmd_join(args):
     if len(args) < 1:
-        print("用法：python3 desk.py join <TID>")
+        print("用法：python3 desk.py join <TID> [短码]")
         return 1
+    t = args[0].strip()
+    code = args[1].strip() if len(args) > 1 else None
+    ok, msg = window_check(t, code)
+    if not ok:
+        print(msg)
+        return 2                      # 明确失败，不写本地 tid，不会空等
     st = load_state()
-    st["tid"] = args[0].strip()
+    st["tid"] = t
+    st["code"] = code or (window_info(t) or {}).get("code") or t[:8]
     save_state(st)
-    print("已认领窗口 %s。这个窗口里来来回回多少句、多少件活，都是同一个 tid。" % st["tid"])
+    print(msg)
+    print("这个窗口里来来回回多少句、多少件活，都是同一个编号。")
     return 0
 
 
 def cmd_release(args):
-    for p in (AUTH_FILE, DONE_FILE):
+    for p in (AUTH_FILE, DONE_FILE, ETAG_FILE, ROUNDS_CACHE):
         if os.path.exists(p):
             os.remove(p)
     print("已退出这个窗口。")
@@ -365,6 +452,10 @@ def cmd_read(args):
     if is_gone(t):
         print("这个窗口已被删掉，仓里关于它的记录清干净了。去 Mika 新窗口复制新卡，用新 tid 重新 join。")
         return 2
+    ok, msg = window_check(t, load_state().get("code"), quiet=True)
+    if not ok:
+        print(msg)
+        return 2
     pending = list_rounds(t)
     name, page = next_pending(t)
     if not page:
@@ -373,7 +464,7 @@ def cmd_read(args):
         if isinstance(legacy, dict) and legacy.get("rid"):
             print(build_view(legacy, t, 1, 1))
             return 0
-        print("窗口 %s 已认领，暂时没有待办轮次。" % t)
+        print("窗口 %s 已核对，暂时没有待办轮次。" % t)
         print("在 Mika 这个窗口里发一句，APP 会把那一轮写进仓；等一下再 read，别拿模板凑一份。")
         return 0
     try:
@@ -490,14 +581,14 @@ def cmd_wait(args):
     rid0 = (first or {}).get("rid")
     print("当前轮次 %s，等下一个待办轮次写进仓…" % str(rid0)[:20])
     for i in range(limit):
-        time.sleep(4)
+        time.sleep(15)
         name, page = next_pending(t, skip_rid=rid0)
         if page:
             print("\n新待办轮次到了：")
             print(build_view(page, t, 1, 1))
             return 0
         if i % 5 == 4:
-            print("  …还在等（%ds），没抛异常也没拿模板凑" % ((i + 1) * 4))
+            print("  …还在等（%ds），没抛异常也没拿模板凑" % ((i + 1) * 15))
     print("暂时没有新的待办轮次。稍后再 wait / read，别硬交重复回执。")
     return 0
 
