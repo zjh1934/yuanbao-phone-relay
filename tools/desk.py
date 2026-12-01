@@ -47,6 +47,7 @@ DONE_FILE = ".yuanbao_done"      # 本地记已交回执的 rid，不等 CDN 刷
 ETAG_FILE = ".yuanbao_etag"      # 目录清单的 ETag：304 不计费，省 PAT
 ROUNDS_CACHE = ".yuanbao_rounds" # 304 时复用的轮次文件名列表
 INBOX_CACHE = ".yuanbao_inbox"   # 从 model/inbox 兜底捞到的轮次（rid -> ts）
+TASK_FILE = ".yuanbao_task"      # 跨轮存活的待办清单（criteria + 已确认）
 FRAMES = "frames"
 UA = {"User-Agent": "yuanbao-desk/1.0"}
 
@@ -475,7 +476,7 @@ def cmd_join(args):
 
 
 def cmd_release(args):
-    for p in (AUTH_FILE, DONE_FILE, ETAG_FILE, ROUNDS_CACHE, INBOX_CACHE):
+    for p in (AUTH_FILE, DONE_FILE, ETAG_FILE, ROUNDS_CACHE, INBOX_CACHE, TASK_FILE):
         if os.path.exists(p):
             os.remove(p)
     print("已退出这个窗口。")
@@ -515,6 +516,159 @@ def is_gone(t):
         return False
 
 
+def extract_progress(page):
+    """从历史 Assistant 文本里抽出 <task_progress> 的 criteria 和 confirmed。
+
+    第一轮的 criteria 是用户要的可观察结果；后面的 confirmed 是每一步用证据
+    划掉的项。这份清单跨轮存活，避免「交完一份就以为整件活办完了」。
+    """
+    criteria, done = [], set()
+    for m in page.get("messages", []):
+        for p in m.get("parts", []):
+            if p.get("type") != "text":
+                continue
+            txt = str(p.get("text", ""))
+            for mm in re.finditer(r"<task_progress>(.*?)</task_progress>", txt, re.S):
+                try:
+                    o = json.loads(mm.group(1))
+                except Exception:
+                    continue
+                for i, c in enumerate(o.get("criteria") or [], 1):
+                    if isinstance(c, dict):
+                        c = c.get("text") or c.get("label") or str(c)
+                    if i not in [x["id"] for x in criteria]:
+                        criteria.append({"id": i, "text": str(c), "done": False})
+                for c in o.get("confirmed") or []:
+                    if isinstance(c, dict):
+                        done.add(int(c.get("id", 0)))
+                    elif isinstance(c, int):
+                        done.add(c)
+    for c in criteria:
+        if c["id"] in done:
+            c["done"] = True
+    return criteria
+
+
+def task_view(page, t):
+    """合并本地清单与仓里清单（换新打工对话也能接上），返回展示文本。"""
+    local = {}
+    try:
+        local = json.load(open(TASK_FILE, encoding="utf-8"))
+    except Exception:
+        pass
+    remote = raw_json("threads/%s/task.json" % t)
+    base = local.get("criteria") or (remote or {}).get("criteria") or []
+    cur = extract_progress(page)
+    merged = {}
+    for c in base + cur:
+        if not isinstance(c, dict) or "id" not in c:
+            continue
+        k = int(c["id"])
+        prev = merged.get(k, {"id": k, "text": "", "done": False})
+        merged[k] = {"id": k, "text": c.get("text") or prev["text"],
+                     "done": bool(prev.get("done") or c.get("done"))}
+    rows = [merged[k] for k in sorted(merged)]
+    st = {"criteria": rows, "ts": int(time.time())}
+    try:
+        json.dump(st, open(TASK_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+    except Exception:
+        pass
+    # 仓里也留一份，新对话 join 后 read 能接上（只更新，不追加，不烧目录）
+    if token():
+        path = "threads/%s/task.json" % t
+        c, d, _ = api_call(path)
+        sha = d.get("sha") if isinstance(d, dict) else None
+        body = {"message": "task progress", "branch": BRANCH,
+                "content": base64.b64encode(
+                    json.dumps(st, ensure_ascii=False).encode()).decode()}
+        if sha:
+            body["sha"] = sha
+        api_call(path, "PUT", body)
+    if not rows:
+        return "【这件活的目标清单】本轮还没给 criteria —— 第一次出 tool_call 时按 system 要求列出可观察结果。\n"
+    left = [c for c in rows if not c["done"]]
+    out = ["【这件活的目标清单 · 跨轮保留】"]
+    for c in rows:
+        out.append("  %s %d. %s" % ("✓" if c["done"] else "□", c["id"], c["text"]))
+    if left:
+        out.append("还有 %d 项没有证据标记完成：事没办完，别回不带 tool_call 的纯文字收尾。" % len(left))
+    else:
+        out.append("清单各项都有确认证据；仍要按本轮 system 判断能否收尾，别凭这一段就结束。")
+    return "\n".join(out) + "\n"
+
+
+def observation_view(page):
+    """把最新工具结果里的观测质量、定位失败、帧时序挑到最前面。"""
+    msgs = page.get("messages") or []
+    last = None
+    for m in reversed(msgs):
+        for p in m.get("parts", []):
+            if p.get("type") == "tool_result":
+                last = str(p.get("content", ""))
+                break
+        if last is not None:
+            break
+    flags = page.get("observation_flags") or {}
+    out = ["\n【本轮观测诊断 · 先看这个再决定下一个动作】"]
+    if page.get("frame_is_current") is False:
+        out.append("· 这一轮最后一条消息没有截图。最近一帧是 msg[%s] 的旧画面，"
+                   "不是当前屏；别拿它当现在的界面来点。" % page.get("frame_index", "?"))
+    if page.get("latest_snapshot_id"):
+        out.append("· 本轮最新 snapshotId：%s。回执里引用的 ref / snapshotId 必须来自本轮观测。" %
+                   page["latest_snapshot_id"])
+    if flags:
+        out.append("· APP 标注的观测标记：%s" % json.dumps(flags, ensure_ascii=False))
+    if last:
+        try:
+            o = json.loads(last)
+        except Exception:
+            o = {}
+        if isinstance(o, dict):
+            for k in ("treeQuality", "imageReason", "screenChangedDuringRead",
+                      "readable", "found", "reason", "snapshotId", "screenshotId",
+                      "total", "truncated", "currentApp"):
+                if k in o:
+                    out.append("· %s = %s" % (k, json.dumps(o[k], ensure_ascii=False)[:120]))
+            if o.get("treeQuality") in ("partial", "unusable"):
+                out.append("· 控件树是部分的，再 observe 也补不全：按 system 走 visibleText + 截图，"
+                           "或用 phone_find_visually / phone_describe，别说「看不清」就收尾。")
+            if o.get("found") is False or o.get("reason") == "not_found":
+                out.append("· 上一步没找到目标：换一种描述、用屏上精确文字、phone_describe 读整屏、"
+                           "view_past_screens 回看旧帧，或 handle_obstacle / phone_back 绕开弹窗；"
+                           "工具字典里有这些，别退化成一句纯文字。")
+            screen = o.get("screen") or {}
+            if isinstance(screen, dict):
+                for k in ("snapshotId", "full", "truncated", "treeQuality"):
+                    if k in screen:
+                        out.append("· screen.%s = %s" % (k, json.dumps(screen[k], ensure_ascii=False)[:100]))
+    out.append("· 截图落在 frames/，文件名带 msg 序号与 screenshotId；打开亲眼看，分清哪张是当前帧。")
+    return "\n".join(out) + "\n"
+
+
+def validate_refs(o, page):
+    """回执里引用的 ref / snapshotId 必须在本轮 messages 里出现过。
+
+    stale ref 是最容易静默点错元素的坑：树一变旧 @eN 全作废。宁可挡回
+    重新 observe，也不要让动作打到一个不确定的目标上。
+    """
+    blob = json.dumps(page.get("messages", []), ensure_ascii=False)
+    for p in o.get("parts") or []:
+        if p.get("type") != "tool_call":
+            continue
+        a = p.get("arguments") or p.get("args") or "{}"
+        a = a if isinstance(a, str) else json.dumps(a, ensure_ascii=False)
+        refs = re.findall(r'@[ev]\d+', a)
+        snaps = re.findall(r'"snapshotId"\s*:\s*"([^"]+)"', a)
+        for r in refs:
+            if r not in blob:
+                return False, ("回执用了 %s，但这一轮的观测里没有它。先出 phone_observe / "
+                               "phone_find_visually 重新拿本轮 ref，别用旧印象。" % r)
+        for sn in snaps:
+            if sn not in blob:
+                return False, ("回执用了 snapshotId %s，本轮观测里没有。重新 observe 拿当前快照。" % sn)
+    return True, ""
+
+
 def build_view(page, t, pos=1, total=1):
     """把这一轮摊开打印。messages 一字不裁，截图落盘。"""
     names = [x.get("name") for x in page.get("tools", [])]
@@ -525,6 +679,8 @@ def build_view(page, t, pos=1, total=1):
     out.append("第几步   : %s" % page.get("task_step", 1))
     out.append("任务状态 : %s" % json.dumps(page.get("task_state"), ensure_ascii=False))
     out.append("=" * 64)
+    out.append(task_view(page, t))
+    out.append(observation_view(page))
     out.append("""
 【先读这一段 · 每一轮都要重新读】
 下面【system 全文】就是 Mika 给这一轮的全部规矩：要不要出 tool_call、
@@ -551,13 +707,18 @@ def build_view(page, t, pos=1, total=1):
         for p in m.get("parts", []):
             if p.get("type") == "image" and p.get("base64"):
                 os.makedirs(FRAMES, exist_ok=True)
-                fn = os.path.join(FRAMES, "%s_%s.png" % (page.get("rid", "r")[:12], i))
+                sid = p.get("screenshot_id") or p.get("screenshotId") or "-"
+                fn = os.path.join(FRAMES, "%s_msg%02d_s%s.png" % (
+                    page.get("rid", "r")[:12], i, sid))
                 try:
                     with open(fn, "wb") as f:
                         f.write(base64.b64decode(p["base64"]))
+                    role = ("本轮最新帧" if i == page.get("frame_index")
+                            else "旧帧：上一步的屏幕，不是当前屏")
                     parts.append({"type": "image", "file": fn,
                                   "w": p.get("w"), "h": p.get("h"),
-                                  "note": "请打开亲眼看"})
+                                  "screenshot_id": sid, "frame_role": role,
+                                  "note": "请打开亲眼看；%s" % role})
                 except Exception:
                     parts.append({"type": "image", "note": "落盘失败"})
             else:
@@ -671,6 +832,11 @@ def cmd_write(args):
         print("没交：%s" % why)
         return 1
     t, page, name = current_page()
+    if page:
+        ok, why = validate_refs(o, page)
+        if not ok:
+            print("没交：%s" % why)
+            return 1
     rid = o.get("rid") or (page or {}).get("rid")
     if not rid:
         print("拿不到 rid，先 read")
@@ -693,29 +859,40 @@ def cmd_write(args):
 
 
 def cmd_wait(args):
-    """交完回执后自动等下一个待办轮次；一到就整轮摊开。"""
+    """交完回执后在岗等下一个待办轮次。
+
+    实测单步回执要 2~6 分钟，旧版 5 分钟就退出还把「预算用完」说成「没轮次」，
+    被当成任务完成。这里改成 60 秒心跳、默认在岗 120 分钟，且退出语明确
+    区分「等待预算用完」和「任务完成」——绝不诱导回 EndTurn。
+    """
     t = tid()
     if not t:
         print("还没认领窗口。")
         return 1
     try:
-        limit = int(args[0]) if args else 20
+        minutes = int(args[0]) if args else 120
     except Exception:
-        limit = 20
-    limit = max(1, min(limit, 60))
+        minutes = 120
+    minutes = max(1, min(minutes, 480))
     _, first, _ = current_page()
     rid0 = (first or {}).get("rid")
-    print("当前轮次 %s，等下一个待办轮次写进仓…" % str(rid0)[:20])
-    for i in range(limit):
-        time.sleep(15)
+    print("当前轮次 %s，在岗等下一个待办轮次（%d 分钟，每 60 秒一次心跳）…"
+          % (str(rid0)[:20], minutes))
+    for i in range(minutes):
+        time.sleep(60)
+        if is_gone(t):
+            print("这个窗口已被删掉。不是任务完成，别回 EndTurn；去 Mika 新窗口复制新卡。")
+            return 2
         name, page = next_pending(t, skip_rid=rid0)
         if page:
             print("\n新待办轮次到了：")
             print(build_view(page, t, 1, 1))
             return 0
         if i % 5 == 4:
-            print("  …还在等（%ds），没抛异常也没拿模板凑" % ((i + 1) * 15))
-    print("暂时没有新的待办轮次。稍后再 wait / read，别硬交重复回执。")
+            print("  …还在岗（%d 分钟）。这是等待，不是完成；别回不带 tool_call 的纯文字。"
+                  % (i + 1))
+    print("【等待预算用完，不是任务完成】这件活没结束，也不是没轮次。"
+          "不要回 EndTurn，重新 python3 desk.py wait 接着在岗。")
     return 0
 
 
