@@ -458,3 +458,4 @@
 {"ts":1796149169835,"level":"I","tag":"relay","msg":"请求 553e5afb08bc426dmx50u9as 写入中（messages=4, tools=34）"}
 {"ts":1796149169877,"level":"I","tag":"relay","msg":"窗口已开，入职卡就位：2c203292-c5c8-442c-a2b3-8c943daaa98d"}
 {"ts":1796149173356,"level":"I","tag":"relay","msg":"请求 f62d38c251c64286mx50u85c 已进仓，等回执"}
+{"ts":1796150235236,"level":"I","tag":"start","msg":"devlog 启动，每 3 分钟追加上传"}
