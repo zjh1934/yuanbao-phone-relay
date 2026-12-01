@@ -616,3 +616,17 @@
 {"ts":1796162342880,"level":"I","tag":"relay","msg":"请求 d93689b31ca34298mx58ohmu 已进仓，等回执"}
 {"ts":1796162395052,"level":"I","tag":"relay","msg":"旁支 side_other\/d2a8e0eec2814360mx58pnim 已进仓并回仓"}
 {"ts":1796164117137,"level":"I","tag":"start","msg":"devlog 启动，每 3 分钟追加上传"}
+{"ts":1796164118493,"level":"I","tag":"relay","msg":"门铃已接上（GitHub 条件请求）"}
+{"ts":1796164126794,"level":"I","tag":"relay","msg":"对话已删，墓碑已写、存活快照已更新：0b96744d-3efa-48aa-aa4a-77e0ef84b1cc"}
+{"ts":1796164129562,"level":"I","tag":"relay","msg":"跳过非窗口 id（多半是 task_id）：4374e791-430d-457a-97e4-0bcd03eaa07c"}
+{"ts":1796164151503,"level":"I","tag":"relay","msg":"跳过非窗口 id（多半是 task_id）：f9ff6f27-83d7-4a5a-8d10-9ae218fedf7f"}
+{"ts":1796164167882,"level":"I","tag":"relay","msg":"对话已删，墓碑已写、存活快照已更新：03913dc2-5237-496b-bcae-374114b2d103"}
+{"ts":1796164182129,"level":"I","tag":"relay","msg":"跳过非窗口 id（多半是 task_id）：631627f0-bacc-4e66-9929-39a0bf68329d"}
+{"ts":1796164212718,"level":"I","tag":"relay","msg":"跳过非窗口 id（多半是 task_id）：631627f0-bacc-4e66-9929-39a0bf68329d"}
+{"ts":1796164212855,"level":"I","tag":"relay","msg":"本轮工具字典 [dispatch_task, add_to_task, answer_task, cancel_task]"}
+{"ts":1796164212855,"level":"I","tag":"relay","msg":"请求 ca9a8b84950e440dmx59sokk 写入中（messages=1, tools=4）"}
+{"ts":1796164216799,"level":"I","tag":"relay","msg":"对话快照：1 个"}
+{"ts":1796164216819,"level":"I","tag":"relay","msg":"跳过非窗口 id（多半是 task_id）：631627f0-bacc-4e66-9929-39a0bf68329d"}
+{"ts":1796164218268,"level":"I","tag":"relay","msg":"旁支 conversation_title\/c89275da6b3144b8mx59sohi 已进仓并回仓"}
+{"ts":1796164219415,"level":"I","tag":"relay","msg":"请求 ca9a8b84950e440dmx59sokk 已进仓，等回执"}
+{"ts":1796164242276,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
