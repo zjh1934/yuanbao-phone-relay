@@ -484,3 +484,11 @@
 {"ts":1796150534680,"level":"I","tag":"relay","msg":"请求 3a431be91eeb4dc5mx51nesp 已进仓，等回执"}
 {"ts":1796150538056,"level":"I","tag":"relay","msg":"请求 879e88b37d7748admx51ng07 已进仓，等回执"}
 {"ts":1796152296481,"level":"I","tag":"start","msg":"devlog 启动，每 3 分钟追加上传"}
+{"ts":1796152297424,"level":"I","tag":"relay","msg":"门铃已接上（GitHub 条件请求）"}
+{"ts":1796152309028,"level":"I","tag":"relay","msg":"窗口已开，入职卡就位：7c70dc81-2646-4de6-9c7f-16a7d52af303"}
+{"ts":1796152344454,"level":"I","tag":"relay","msg":"对话已删，墓碑已写：15c6379e-7dc2-4cb0-9a6b-0399b855e8a6"}
+{"ts":1796152348098,"level":"I","tag":"relay","msg":"窗口已开，入职卡就位：3da0e1a1-8de2-4917-9654-260ee21e1a73"}
+{"ts":1796152349671,"level":"I","tag":"relay","msg":"对话已删，墓碑已写：7c70dc81-2646-4de6-9c7f-16a7d52af303"}
+{"ts":1796152369346,"level":"I","tag":"relay","msg":"对话已删，墓碑已写：7f501898-d477-48c7-818b-5948a8d3e64a"}
+{"ts":1796152372947,"level":"I","tag":"relay","msg":"窗口已开，入职卡就位：86df5ad5-6d9f-4c4c-84dc-ce61605f224e"}
+{"ts":1796152374591,"level":"I","tag":"relay","msg":"对话已删，墓碑已写：3da0e1a1-8de2-4917-9654-260ee21e1a73"}
