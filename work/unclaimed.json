@@ -1,6 +1,5 @@
 {
-  "ts": 1796146497,
+  "ts": 1796162579,
   "threads": [],
-  "waiting": [],
-  "note": "不抢单。去 Mika 对应对话复制入职卡，用 python3 desk.py join <tid> 直连"
+  "note": "仓里的窗口由 Mika 本地气泡直接发入职卡；新对话用卡上的 tid 与短码 join，不抢单、不认领别人的窗口。"
 }
