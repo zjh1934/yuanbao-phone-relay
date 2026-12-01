@@ -483,3 +483,4 @@
 {"ts":1796150531548,"level":"I","tag":"relay","msg":"请求 879e88b37d7748admx51ng07 写入中（messages=5, tools=34）"}
 {"ts":1796150534680,"level":"I","tag":"relay","msg":"请求 3a431be91eeb4dc5mx51nesp 已进仓，等回执"}
 {"ts":1796150538056,"level":"I","tag":"relay","msg":"请求 879e88b37d7748admx51ng07 已进仓，等回执"}
+{"ts":1796152296481,"level":"I","tag":"start","msg":"devlog 启动，每 3 分钟追加上传"}
