@@ -1,0 +1,31 @@
+{
+  "rid": "selftest-iso-B-1796135398",
+  "ts": 1796135398,
+  "system_hash": "3ddeb364dccb90a8",
+  "system": "You are Mika, the user's personal assistant on their phone. Your job is to get things done",
+  "tools": [
+    "phone_observe"
+  ],
+  "tools_schema": [
+    {
+      "name": "phone_observe",
+      "description": "",
+      "schema": "{}"
+    }
+  ],
+  "user": "来自对话B",
+  "messages_tail": [
+    {
+      "role": "User",
+      "parts": [
+        {
+          "type": "text",
+          "text": "来自对话B",
+          "name": null,
+          "content": ""
+        }
+      ]
+    }
+  ],
+  "attachments": 0
+}

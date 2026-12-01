@@ -1,0 +1,1 @@
+{"id": "c83af66d62a74b59mx4mjbr9", "by": "yuanbao", "parts": [{"type": "tool_call", "id": "yb-test-1", "name": "mika_status", "arguments": "{\"reason\": \"元宝测试：读 Mika 状态，确认脑子与中转仓\"}"}]}

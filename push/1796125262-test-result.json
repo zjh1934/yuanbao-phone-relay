@@ -1,0 +1,1 @@
+{"by": "yuanbao", "t": 1796125262, "kind": "test-result", "text": "图能显示就好。那条走的是 push/ → 字节落进对话工作区 → 回答里带工作区引用 → Mika 的照片格子；上一版塞给模型的 image part 是输入不是渲染，所以你看不见。这条链路算通了。\n\n操纵手机那条也真发出去了：我往模型回执里写了三个 tool_call——mika_status、phone_list_apps、phone_launch_app(com.android.settings)。它们不走 push，走 complete() 的回执，Mika 的 AgentLoop 会当工具执行。你看是不是出现了应用列表、或者屏幕跳到了设置？"}

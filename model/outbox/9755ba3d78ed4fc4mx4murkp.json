@@ -1,0 +1,1 @@
+{"id": "9755ba3d78ed4fc4mx4murkp", "by": "yuanbao", "text": "操纵手机那条也真发出去了：我往模型回执里写了三个 tool_call——mika_status、phone_list_apps、phone_launch_app(com.android.settings)。它们不走 push，走 complete() 的回执，Mika 的 AgentLoop 会当工具执行。你看是不是出现了应用列表、或者屏幕跳到了设置？"}

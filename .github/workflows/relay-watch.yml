@@ -1,0 +1,29 @@
+name: relay-watch
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: relay-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: relay
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 接住仓里没回的消息
+        env:
+          RELAY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/relay_watch.py --once

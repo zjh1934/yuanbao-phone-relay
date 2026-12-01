@@ -1,0 +1,1 @@
+{"id": "40517dcf27e14d38mx4ohhie", "by": "yuanbao", "parts": [{"type": "text", "text": "规矩我照着走了：这边每轮都先看它的提示词和当轮能用的工具，再决定说什么、动哪个。刚才那件还没报回来，等有结果我立刻告诉你。"}], "stop_reason": "EndTurn", "system_hash": "5798729e569d2220", "note": "前台轮；用户重申「每轮过系统提示词」；已读了 system 全文与 background；上一轮已 dispatch 同一任务，system 禁止重复起；第一人称、不提内部机制、不虚构进度"}

@@ -1,0 +1,1 @@
+{"id": "fd321f72dc524a04mx4mjrmy", "by": "yuanbao", "parts": [{"type": "tool_call", "id": "yb-test-2", "name": "phone_list_apps", "arguments": "{\"reason\": \"元宝测试：列出手机装了什么\"}"}]}

@@ -1,0 +1,1 @@
+{"id": "f6195e05daeb4300mx4n149v", "by": "yuanbao", "text": "这条我照做了才回你：改代码前先查了 Mika 自己的源码和同类项目。前台聊天轮只认 4 个工具（dispatch_task / add_to_task / answer_task / cancel_task）是从 Mika 真实请求里读出来的，不是猜的——上版我误用后台 46 个字典下发，所以工具调用全被挡回 unsupported。同类还看了 SwarmBridge、ntfy、Android Phone Bridge、cc-connect、SSE 选型，笔记在 notes/proactive-messaging.md。"}

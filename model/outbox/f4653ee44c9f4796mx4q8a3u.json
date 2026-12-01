@@ -1,0 +1,1 @@
+{"id": "f4653ee44c9f4796mx4q8a3u", "by": "yuanbao", "parts": [{"type": "text", "text": "我去打开"}, {"type": "tool_call", "id": "x1", "name": "phone_launch_app", "arguments": "{\"package\":\"com.miui.gallery\"}"}], "stop_reason": "ToolUse"}

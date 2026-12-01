@@ -1,0 +1,442 @@
+{"ts":1796140471974,"level":"I","tag":"relay","msg":"请求 e5849ba72f4c4156mx4vnqge 已进仓，等回执"}
+{"ts":1796140471978,"level":"I","tag":"relay","msg":"旁支 conversation_title 写仓没成：Server"}
+{"ts":1796140474170,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140475930,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796140476852,"level":"I","tag":"relay","msg":"限流 403，退避 1359149ms，剩余 0"}
+{"ts":1796140481856,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140489582,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140490555,"level":"I","tag":"relay","msg":"限流 403，退避 1344446ms，剩余 0"}
+{"ts":1796140497010,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140504747,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140533012,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140539331,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796140540798,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140548100,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140556024,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140563932,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140592017,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140598819,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140602202,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796140605711,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140613937,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140622463,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140629489,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140636345,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140643144,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140650955,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140658283,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140664963,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796140665290,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140672108,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140678982,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140686671,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140694242,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140701140,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140708258,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140716133,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140723942,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140727816,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796140730817,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140738164,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140745451,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140754083,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140760992,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140767845,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140775988,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140782993,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140789857,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140790691,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796140794184,"level":"I","tag":"relay","msg":"限流 403，退避 1041817ms，剩余 0"}
+{"ts":1796140797878,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140806023,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140807613,"level":"I","tag":"relay","msg":"限流 403，退避 1027389ms，剩余 0"}
+{"ts":1796140814318,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140828459,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140835334,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140842225,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140849218,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140853473,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796140856001,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140862826,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140871096,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140878529,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140885972,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140893139,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140903122,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140911246,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140917168,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796140918217,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140927454,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140935569,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140944245,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140952410,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140959213,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140966595,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140973932,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796140980105,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796140996385,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141010625,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141018261,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141025177,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141032196,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141043450,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796141047462,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796141057470,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796141061943,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141068807,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141075671,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141097257,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141105979,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141112221,"level":"I","tag":"relay","msg":"限流 403，退避 722780ms，剩余 0"}
+{"ts":1796141112778,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141119536,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141120434,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796141126239,"level":"I","tag":"relay","msg":"限流 403，退避 708762ms，剩余 0"}
+{"ts":1796141149199,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141169827,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141176891,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141186389,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796141191190,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141192592,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796141198024,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141214384,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141221477,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141230596,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141239325,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141246136,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141253212,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141255659,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796141260197,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141267138,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141275026,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141281857,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141305778,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141312752,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141318608,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796141319637,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141327071,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141333976,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141342407,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141350468,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141358075,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141365467,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141373243,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141381023,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141382574,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796141387963,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141394842,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141403276,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141411795,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141421661,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141430003,"level":"I","tag":"relay","msg":"限流 403，退避 405998ms，剩余 0"}
+{"ts":1796141432120,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141438923,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141443048,"level":"I","tag":"relay","msg":"限流 403，退避 391953ms，剩余 0"}
+{"ts":1796141445793,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141446360,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796141452826,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141460830,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141469846,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141476827,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141483654,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141490570,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141497607,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141504393,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141509150,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796141512362,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141519318,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141526334,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141534381,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141541335,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141549358,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141557417,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141564420,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141572214,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796141572467,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141579374,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141586908,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141594006,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141600878,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141607699,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141614919,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141621799,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141628587,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141635792,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141636001,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796141643093,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141650532,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141657898,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141664802,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141671627,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141678604,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141685451,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141692307,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141698935,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796141699675,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141707087,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141714970,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141721808,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141729923,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141730005,"level":"I","tag":"relay","msg":"请求 e5849ba72f4c4156mx4vnqge 等不到回执，已停住"}
+{"ts":1796141737991,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141743049,"level":"I","tag":"relay","msg":"请求 f907d33a169d4477mx4vnpeh 等不到回执，已停住"}
+{"ts":1796141743084,"level":"I","tag":"relay","msg":"本轮工具字典 [dispatch_task, add_to_task, answer_task, cancel_task]"}
+{"ts":1796141743085,"level":"I","tag":"relay","msg":"请求 f340c786860a46b0mx4wf2se 写入中（messages=6, tools=4）"}
+{"ts":1796141744804,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141745261,"level":"I","tag":"relay","msg":"请求 f340c786860a46b0mx4wf2se 已进仓，等回执"}
+{"ts":1796141750080,"level":"I","tag":"relay","msg":"限流 403，退避 84921ms，剩余 0"}
+{"ts":1796141751734,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141758678,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141761844,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796141765532,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141773055,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141779920,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141786725,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141793492,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141800741,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141807621,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141815606,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141822462,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141824743,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796141830415,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796141887546,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796141904601,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796141995942,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796142071702,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796142091825,"level":"I","tag":"relay","msg":"插话 invite-selftest-gc-1796142065.json 已进对话"}
+{"ts":1796142093349,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796142096498,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796142336606,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796142371064,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796142394992,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796142927873,"level":"I","tag":"start","msg":"devlog 启动，每 3 分钟追加上传"}
+{"ts":1796142929860,"level":"I","tag":"relay","msg":"门铃已接上（GitHub 条件请求）"}
+{"ts":1796142937714,"level":"I","tag":"relay","msg":"对话快照：12 个"}
+{"ts":1796142937715,"level":"I","tag":"relay","msg":"对话已删，仓里等待清理：b4b5c455-eb39-4d50-86b2-0cfb3ac862e7"}
+{"ts":1796142943745,"level":"I","tag":"relay","msg":"对话快照：12 个"}
+{"ts":1796142943746,"level":"I","tag":"relay","msg":"对话已删，仓里等待清理：a01ccee8-bbea-411d-a2d9-19ae31a04790"}
+{"ts":1796142946210,"level":"I","tag":"relay","msg":"对话快照：11 个"}
+{"ts":1796142946211,"level":"I","tag":"relay","msg":"对话已删，仓里等待清理：f5aab522-2805-4641-98bd-bdcb9a55a5e1"}
+{"ts":1796142948190,"level":"I","tag":"relay","msg":"对话快照：10 个"}
+{"ts":1796142948190,"level":"I","tag":"relay","msg":"对话已删，仓里等待清理：8f0ed925-5dc6-4b10-a7e4-956999da7833"}
+{"ts":1796142953340,"level":"I","tag":"relay","msg":"对话快照：9 个"}
+{"ts":1796142953341,"level":"I","tag":"relay","msg":"对话已删，仓里等待清理：46d949cc-fca9-43dd-84c2-6ee85ae4a243"}
+{"ts":1796142957569,"level":"I","tag":"relay","msg":"对话快照：7 个"}
+{"ts":1796142957570,"level":"I","tag":"relay","msg":"对话已删，仓里等待清理：cbfc85d9-996c-4e3b-8c77-dcd6eaa89b80"}
+{"ts":1796142960147,"level":"I","tag":"relay","msg":"对话快照：6 个"}
+{"ts":1796142960148,"level":"I","tag":"relay","msg":"对话已删，仓里等待清理：d4ffd3fc-7a17-4dc2-a8ba-74e3fa0be3be"}
+{"ts":1796142960876,"level":"I","tag":"relay","msg":"对话快照：7 个"}
+{"ts":1796142960876,"level":"I","tag":"relay","msg":"对话已删，仓里等待清理：8095a286-d533-4c6e-9cd8-56795c7533f0"}
+{"ts":1796142963827,"level":"I","tag":"relay","msg":"对话快照：5 个"}
+{"ts":1796142963827,"level":"I","tag":"relay","msg":"对话已删，仓里等待清理：selftest-join-1796140069"}
+{"ts":1796142967815,"level":"I","tag":"relay","msg":"对话快照：4 个"}
+{"ts":1796142967816,"level":"I","tag":"relay","msg":"对话已删，仓里等待清理：b99773b2-4de9-4d02-b598-f287a2d16676"}
+{"ts":1796142972883,"level":"I","tag":"relay","msg":"对话快照：4 个"}
+{"ts":1796142972884,"level":"I","tag":"relay","msg":"对话已删，仓里等待清理：89ea1189-dce1-4f8b-a833-f7aac87abe42"}
+{"ts":1796142975811,"level":"I","tag":"relay","msg":"对话快照：4 个"}
+{"ts":1796142975813,"level":"I","tag":"relay","msg":"对话已删，仓里等待清理：2dee4867-6413-4105-815b-6fe8adda659d"}
+{"ts":1796142982950,"level":"I","tag":"relay","msg":"对话快照：3 个"}
+{"ts":1796142982951,"level":"I","tag":"relay","msg":"对话已删，仓里等待清理：d2e1ee7e-f276-47ff-973d-43ed20093abb"}
+{"ts":1796142985429,"level":"I","tag":"relay","msg":"对话快照：2 个"}
+{"ts":1796142985430,"level":"I","tag":"relay","msg":"对话已删，仓里等待清理：7dc47329-8a54-4d82-8708-cd9683f2c95a"}
+{"ts":1796142988700,"level":"I","tag":"relay","msg":"对话快照：1 个"}
+{"ts":1796142988700,"level":"I","tag":"relay","msg":"对话已删，仓里等待清理：selftest-join2-1796140175"}
+{"ts":1796142991085,"level":"I","tag":"relay","msg":"对话快照：0 个"}
+{"ts":1796142991085,"level":"I","tag":"relay","msg":"对话已删，仓里等待清理：selftest-invite-1796139872"}
+{"ts":1796143018187,"level":"I","tag":"relay","msg":"对话快照：1 个"}
+{"ts":1796143020801,"level":"I","tag":"relay","msg":"旁支 conversation_title\/10a032c452a740ecmx4x6dc3 已进仓并回仓"}
+{"ts":1796143024370,"level":"I","tag":"relay","msg":"入职卡已生成：6e0c2bf7-9272-4c39-8985-bf6ac5e4fb45"}
+{"ts":1796143024378,"level":"I","tag":"relay","msg":"本轮工具字典 [dispatch_task, add_to_task, answer_task, cancel_task]"}
+{"ts":1796143024379,"level":"I","tag":"relay","msg":"请求 3e630c905b3744cemx4x6df1 写入中（messages=1, tools=4）"}
+{"ts":1796143026040,"level":"I","tag":"relay","msg":"请求 3e630c905b3744cemx4x6df1 已进仓，等回执"}
+{"ts":1796143035185,"level":"I","tag":"relay","msg":"插话 invite-6e0c2bf7-9272-4c39-8985-bf6ac5e4fb45.json 已进对话"}
+{"ts":1796143381612,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796143812523,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796143814976,"level":"I","tag":"relay","msg":"插话 paste-6e0c2bf7-9272-4c39-8-3e630c905b37.json 已进对话"}
+{"ts":1796143991368,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796143992414,"level":"I","tag":"relay","msg":"插话 invite2-6e0c2bf7-9272-4c39-8985-bf6ac5e4fb45.json 已进对话"}
+{"ts":1796144106525,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796144223317,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796144241106,"level":"I","tag":"relay","msg":"请求 3e630c905b3744cemx4x6df1 等不到回执，已停住"}
+{"ts":1796144243787,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796144275473,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796144280339,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144287311,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144294569,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144301319,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144308667,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144317174,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144324608,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144332364,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144338294,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796144339983,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144347658,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144354983,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144361980,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144368885,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144375624,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144383605,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144390358,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144398365,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144401716,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796144406591,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144413493,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144421272,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144428754,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144435585,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144442657,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144449433,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144456348,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144463318,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144466418,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796144470388,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144478167,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144486222,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144493005,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144501396,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144508930,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144516402,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144524087,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144529590,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796144530909,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144537728,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144544515,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144551676,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144558465,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144566343,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144573700,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144580842,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144587602,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144593049,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796144595490,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144602458,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144609308,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144616246,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144623111,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144630878,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144638392,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144645700,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144652593,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144656660,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796144659367,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144666154,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144674956,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144681764,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144688575,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144695391,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144703044,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144710871,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144717813,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144719470,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796144724669,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144731495,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144738400,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144745287,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144754008,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144762076,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144768857,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144776224,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144783040,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144783443,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796144789876,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144796763,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144804894,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144811795,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144818729,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144825556,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144834241,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144840968,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144846611,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796144850707,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144857928,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144865860,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144872684,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144879565,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144886357,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144893580,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144900405,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144907542,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144911155,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796144914406,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144921751,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144928580,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144935610,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144942566,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144950918,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144957765,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144965861,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144974130,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144974615,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796144980972,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144987782,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796144994581,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145001556,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145008346,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145015219,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145022034,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145029128,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145036008,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145037677,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796145042848,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145050072,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145056838,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145063963,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145070950,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145077881,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145084658,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145091418,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145098277,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145100482,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796145105084,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145112499,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145119466,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145126305,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145133709,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145140536,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145148271,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145155231,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145162118,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145163246,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796145168944,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145175778,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145182686,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145190051,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145198524,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145205334,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145213767,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145221057,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145226301,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796145227830,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145234735,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145241562,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145248748,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145255720,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145262552,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145269372,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145276183,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145282974,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145290019,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145292798,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796145297525,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145304579,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145311386,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145318474,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145325330,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145332230,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145339019,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145346292,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145354278,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145356663,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796145361068,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145368273,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145375229,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145382213,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145389547,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145396373,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145403589,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145410555,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145417362,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145422034,"level":"I","tag":"relay","msg":"门铃鉴权失败 403，退回轮询"}
+{"ts":1796145424364,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145431972,"level":"I","tag":"relay","msg":"插话轮询 FileNotFoundException"}
+{"ts":1796145484520,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}

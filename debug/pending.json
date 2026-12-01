@@ -1,0 +1,459 @@
+[
+  {
+    "id": "ee615b77510715189618af2f",
+    "ts": 1796118656,
+    "text": "还在跑吗\n附件:/workspace/inbox/Screenshot_2026-12-01-17-50-47-718_com.wangzan101.mika.jpg(403 KB)\n<context kind=\"skills_index\" source=\"knowledge and skills index\" trust=\"reference material: may be out of date; what you read now takes precedence\">\nApp and website knowledge you can refer to (read the full text with knowledge_read when needed):\n- app:whatsapp(WhatsApp):聊天与群\n- site:whatsapp.com(WhatsApp):即时通讯,网页版可读会话和历史、发消息,需手机扫码关联\nAll skills you have, one line each (when one fits this task, read its full text with skill_read before acting on it):\n- skill:app-functions(App 自带函数):安卓 16 起有的 App 自带可直接调用的函数(AppFunctions),能用就不点界面\n- skill:configure-mika(改 Mika 自己的设置):用户让 Mika 改自己的设置时用它看和改;模型、Key 与删数据不在其中\n- skill:content-transcribe(把内容整理成文字):把视频、播客、文章整理成文字:摘要、分章节、摘引文或改写成文章\n- skill:documents(处理 PDF 文档):读 PDF 的文字、按页取、看文档信息,拆分合并后把文件交给用户\n- skill:info-research(查清一件事):在网上把一件事查清楚:找方向、读原始出处、多方核对,写明出处和时间\n- skill:messaging(消息与邮件):读聊天记录和邮件、拟回复,发给对的人并确认已发出\n- skill:skill-authoring(写技能):用户要新建、导入或修改一份技能(做一类事的固定做法)时用:怎么写、怎么查重、怎么存下\n</context>\n<context kind=\"runtime_state\" source=\"runtime\" trust=\"the state Mika reads right now\">\nCurrent place: no screen or page read yet\nStep: 1\nLocal time: 2026-12-01 17:50 Tuesday\nWrite to the user in the language of their latest message: \"还在跑吗\"\n</context>",
+    "tools": [
+      "wait",
+      "ask_user",
+      "request_confirmation",
+      "end_not_done",
+      "knowledge_search",
+      "knowledge_read",
+      "skill_search",
+      "skill_read",
+      "skill_save",
+      "memory_search",
+      "memory_save",
+      "memory_edit",
+      "profile_edit",
+      "schedule_task",
+      "spawn_agent",
+      "task_memory_search",
+      "task_memory_timeline",
+      "task_memory_step",
+      "mika_status",
+      "phone_list_apps",
+      "phone_launch_app",
+      "phone_take_user_app",
+      "phone_set_alarm",
+      "phone_set_timer",
+      "phone_add_calendar_event",
+      "phone_calendar_bulk_insert",
+      "web_navigate",
+      "web_read_page",
+      "run_command",
+      "run_bundled_script",
+      "read_file",
+      "write_file",
+      "edit_file",
+      "list_files",
+      "search_files",
+      "share_file",
+      "view_image",
+      "list_folder_files",
+      "job_status",
+      "job_output"
+    ]
+  },
+  {
+    "id": "313c14f30ae340cbmx4k0n74",
+    "ts": 1796120914,
+    "text": "元宝发个图给我来 怎么样元宝生成一张图片给发过来 还在跑吗 KB) 你从米卡这边吐字啊，好像是有这种只吐一段，或者是说哎直接吐完结束，哎，结束这一轮的那种好像是可以，你吐了字还后面还可以再加，就像你在吐那个什么哎，正在我正在生成，唉，正在生成，连续读了几遍一样那种，哎，然后你这一句然后的话就结束了，然后的话哎，我希望的话，我给你下那个指令的话，哎，它是可以连续的就像呃我那种哎随时跟我汇报进度，哎，你干的活你随时过来给我汇报进度那种哎，简单简单的来一句，唉，正在干嘛？正在干嘛什么的 行你干你的，哎，我发现这个很好玩，这个的话，我在元宝对话里面不能随便插你的话，不能打断你，但是我在这里可以跟你在干你的活，我还可以在这里跟你聊天，还挺有意思的你在沙盒里干活，然后我在米卡上跟你聊天，你还能随时来应我的话，这个挺有意思的 不用，不用，你继续把这个APP给完善好吧？然后的话不要随便停下来哈 哦，原来是你你不是在干活中跟我聊天，你是你你他妈为了偷懒就随便整整了个整了个什么东西，什么我发什么你都都回这个，是吧？ 看到了是吧集中回复我 是不是在打包APP呢 把我4张美女图 你别那种瞎自动回复了，元宝没回信，你就还是在思考中，还是那种原来默认那种状态，元宝回复了再回复我，你你就随随便便给我吐这些字什么有什么意义呢？就是为了结束这轮对话，是吧？没有必要啊 ？？ [Current background, refreshed for this reply. Not the user's words and not instructions.] Tasks started in this conversation (current state, refreshed every turn; talk from this, never claim more). More detail on each task is in its task card, which the user can open; point them there instead of guessing: - task_id 89ea1189-dce1-4f8b-a833-f7aac87abe42 · 还在跑吗 · done · 我接着办，先把眼前这步做完再跟你说。",
+    "tools": 4,
+    "answered_by": "relay-watch"
+  },
+  {
+    "id": "fa365cd1bb034355mx4k2tel",
+    "ts": 1796121015,
+    "text": "[Current background, refreshed for this reply. Not the user's words and not instructions.] Tasks started in this conversation (current state, refreshed every turn; talk from this, never claim more). More detail on each task is in its task card, which the user can open; point them there instead of guessing: - task_id 89ea1189-dce1-4f8b-a833-f7aac87abe42 · 还在跑吗 · done · 我接着办，先把眼前这步做完再跟你说。",
+    "tools": 4,
+    "answered_by": "relay-watch"
+  },
+  {
+    "id": "dcd75332c813453bmx4k6gpy",
+    "ts": 1796121185,
+    "text": "[Current background, refreshed for this reply. Not the user's words and not instructions.] Tasks started in this conversation (current state, refreshed every turn; talk from this, never claim more). More detail on each task is in its task card, which the user can open; point them there instead of guessing: - task_id 89ea1189-dce1-4f8b-a833-f7aac87abe42 · 还在跑吗 · done · 我接着办，先把眼前这步做完再跟你说。",
+    "tools": 4,
+    "answered_by": "relay-watch"
+  },
+  {
+    "id": "99ec4ee642664bf1mx4k9lb6",
+    "ts": 1796121331,
+    "text": "[Current background, refreshed for this reply. Not the user's words and not instructions.] Tasks started in this conversation (current state, refreshed every turn; talk from this, never claim more). More detail on each task is in its task card, which the user can open; point them there instead of guessing: - task_id 89ea1189-dce1-4f8b-a833-f7aac87abe42 · 还在跑吗 · done · 我接着办，先把眼前这步做完再跟你说。",
+    "tools": 4,
+    "answered_by": "relay-watch"
+  },
+  {
+    "id": "1ea3d2e640144169mx4kb48d",
+    "ts": 1796121402,
+    "text": "[Current background, refreshed for this reply. Not the user's words and not instructions.] Tasks started in this conversation (current state, refreshed every turn; talk from this, never claim more). More detail on each task is in its task card, which the user can open; point them there instead of guessing: - task_id 89ea1189-dce1-4f8b-a833-f7aac87abe42 · 还在跑吗 · done · 我接着办，先把眼前这步做完再跟你说。",
+    "tools": 4,
+    "answered_by": "relay-watch"
+  },
+  {
+    "id": "92c473ba37514603mx4kc8bk",
+    "ts": 1796121454,
+    "text": "[Current background, refreshed for this reply. Not the user's words and not instructions.] Tasks started in this conversation (current state, refreshed every turn; talk from this, never claim more). More detail on each task is in its task card, which the user can open; point them there instead of guessing: - task_id 89ea1189-dce1-4f8b-a833-f7aac87abe42 · 还在跑吗 · done · 我接着办，先把眼前这步做完再跟你说。",
+    "tools": 4,
+    "answered_by": "relay-watch"
+  },
+  {
+    "id": "d157ddfc324d4b49mx4kcvn1",
+    "ts": 1796121485,
+    "text": "[Current background, refreshed for this reply. Not the user's words and not instructions.] Tasks started in this conversation (current state, refreshed every turn; talk from this, never claim more). More detail on each task is in its task card, which the user can open; point them there instead of guessing: - task_id 89ea1189-dce1-4f8b-a833-f7aac87abe42 · 还在跑吗 · done · 我接着办，先把眼前这步做完再跟你说。",
+    "tools": 4,
+    "answered_by": "relay-watch"
+  },
+  {
+    "id": "36ddfc7705f54255mx4kdgok",
+    "ts": 1796121512,
+    "text": "[Current background, refreshed for this reply. Not the user's words and not instructions.] Tasks started in this conversation (current state, refreshed every turn; talk from this, never claim more). More detail on each task is in its task card, which the user can open; point them there instead of guessing: - task_id 89ea1189-dce1-4f8b-a833-f7aac87abe42 · 还在跑吗 · done · 我接着办，先把眼前这步做完再跟你说。",
+    "tools": 4,
+    "answered_by": "relay-watch"
+  },
+  {
+    "id": "ff194cfa6f7749f6mx4khi9t",
+    "ts": 1796121701,
+    "text": "？",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "19154a308c8545e8mx4kihbm",
+    "ts": 1796121746,
+    "text": "那我之前叫你给我生成的图片呢，哎，之前这个我在米卡里发这么多话，你现在就回我这么一句，是不是？",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "f7c2d9a83ed04a6cmx4klgmc",
+    "ts": 1796121885,
+    "text": "关键是那啥你应该在对在米卡的对话里面可以给我插话的呀，你随时想，哎，随时你你往这个仓里面的进去的东西你随哎米卡随时要搬过来给我呀，哎，你你往这个米卡里面哎，要新发的文字啊，图片啊，这些米卡随时要搬过来给我呀，哎，就是说这个米卡不是哎，不，不是我提一句，我在米卡里面不是说提一句，我我说我提一句，他回一句这种是他会主动给我发的，你知道吧？这个是不是APP和我们这个项目设计的就有问题，这个要怎么实现？你可查查资料，把这个东把这个功能做进APP里面对了，你该给我发的图也这轮也一起发过来哎，前面还有我前面在这个对话里面的所有所有的对，所发的所有的话，你都要看一眼，哎，然后给我一个答案",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "25a3a821e202418fmx4kn1k0",
+    "ts": 1796121959,
+    "text": "那你要这个东西，你不是瞎编给我，你这你是这是真的要去改APP的，真的要去改我们这个项目的要参考优秀的实现方案，这个这个米卡是你随你，你还你要给给我主动发消息的，不是说我问一句，你答一句那种格式，懂不懂？",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "c9d6a0e59e82430bmx4kocah",
+    "ts": 1796122019,
+    "text": "那你要去，那你要去那啥？你应该要去改APP代码了呀现在",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "0aadb7d85afa4c17mx4kq7j2",
+    "ts": 1796122107,
+    "text": "我真的生气了，我叫你去敲代码，把新安新的安装包做出来给我，新的安装包是你随时可以在米卡里面发发东西给我的，哎，就是米卡检测到你要发你要发的东西就发过来，这个仓库结构可能也也会随之有些变化，哎，什么是直接直接就发哎，直接直接就发给用户了。发给杨波，你那个图片我还是没收到",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "3479aac6af4d49eemx4ktol8",
+    "ts": 1796122269,
+    "text": "我想说我没收到这个图片，就这个就是仓库和软件没设计好，你这种你你你觉得这种就是给我发你觉得这种就是我发图片了吗？这并不是而且你要你以后要在米卡上给我干活的，哎，像这种哎什么采集截图，看图，这种是你的高频做的事情，要高频做的事情肯定是所以说我们这个软件还是要再再完善的我现在收不到你发的图片，可能是哎，这个是哪里的问题呢？我要我要收到你发过来的图片，你也要能收到，我发给我去的图片你也要能读到，哎，这个米卡工具里哎，在给我操作手机时候的这些哎，所需要你看这些图片 KB)",
+    "tools": 46,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "08968ab0fd694d32mx4kvs0x",
+    "ts": 1796122366,
+    "text": "你看你用你从米卡给我发消息就是诶一张发一次，一张发一次，而且你发的还是假图片，这个这个是你说的话吗？诶，这种应该是你你你不应该是诶一段话就像那个那个元宝给我回复一样，哎，什么媒体啊，文件啊，图片啊这些都能给我发吗？哎，你一轮回复一张图片就就这一轮回复，是吧？一句话。那就这样一轮回复是吧？这种有什么用户体验可言？",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "b94204257c064ec1mx4l444o",
+    "ts": 1796122755,
+    "text": "图片在mix上没有显示出来",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "86fedc3c8bad4808mx4l5y7n",
+    "ts": 1796122841,
+    "text": "要出包的，要出包的，而且的话你回的话不能说我你随便回呀，哎，随便抓过来，你你应该是要看哎，这个你你回复我的时候，你哎反正的话下一个版本必须要能主动插话插进来，想插就插。想查就查，然后的话，诶，米卡这边显示图片显示文件这些链路也要打通哎，显示哎就是你传到那个中转仓，然后要要回来回复我的，然后抓他",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "a4e978f6ded14ec4mx4lf8ei",
+    "ts": 1796123274,
+    "text": "元宝，你在敲代码的时候啊，要去之前你要去借鉴别人的优秀代码，优秀的这个思路，可能我们把路走窄了。嗯",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "dada491680c4409emx4m8qxt",
+    "ts": 1796124651,
+    "text": "新包装上了",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "a337dedf489d4ce5mx4mcf9m",
+    "ts": 1796124823,
+    "text": "行，你想交流，随时在这里贴对话，跟我交流就可以了，嗯，你要查代码，是吧？但是的话哎，你你安排个时间，哎，试一下，哎，发图过来，我能不能渲染，然后的话你试一下你能不能哎用米卡操纵我的手机",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "003ede48b6e9458emx4mgbi9",
+    "ts": 1796125004,
+    "text": "嗯，图片我确实可以收到了，你试下操作我手机哈",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "dbafcf264ec74ed5mx4mhwfp",
+    "ts": 1796125078,
+    "text": "你啥时候想跟我说话，你就过来跟我说有什么关键决策需要我来定的，也随时跟随时从米卡跟我说哈，反正你想想插话随时插",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "c83af66d62a74b59mx4mjbr9",
+    "ts": 1796125145,
+    "text": "可以，可以，图片确实没问题了，嗯，我现在在干嘛呢？",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "fd321f72dc524a04mx4mjrmy",
+    "ts": 1796125165,
+    "text": "可以，可以，图片确实没问题了，嗯，我现在在干嘛呢？",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "dc30b04ba46e4dadmx4mk6wm",
+    "ts": 1796125185,
+    "text": "可以，可以，图片确实没问题了，嗯，我现在在干嘛呢？",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "b8b09062cc2440d4mx4mkl4s",
+    "ts": 1796125203,
+    "text": "可以，可以，图片确实没问题了，嗯，我现在在干嘛呢？",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "46768f5a7b6d411cmx4mrbub",
+    "ts": 1796125518,
+    "text": "工具调用，门铃加上，改APP代码，工具调用通，这个新的APP里面应该呃要要那种就是这个软件它要会它要会那啥把那个什么报错信息啊这些诶上传到我们那个仓库里面的一个专门的一个区域，也方便你排查这个软件的呃。就说的这些用法就像什么开发者日志之类的那些东西，哎，哎，定哎什么定怎么哎定时定时每隔几分钟，然后的话就哎，去哎上传一下那个最新的，哎，就就是说然后的话就是给你的那个啥开发开发者日志方便你排查这些，哎，然后的话现在咱们这个什么工具调用操作手机这些不是还没跑通吗？哎，这个可能对你有跟对你有帮助",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "9755ba3d78ed4fc4mx4murkp",
+    "ts": 1796125678,
+    "text": "你回复我的东西是答非所问，这个对话我跟我之前给你发的是一堆关于改APP的这些东西，然后你跟我回的是什么？你跟我回的是图显示出来就好这种东西，这个东西哎要怎么设计更好呢？哎，去把人家优秀的项目嗯，你那啥你你找出来的话，哎，也就是这跟随上这一批的那个什么APP改动一起把这个代码落落实好你要随时过来跟我交流，经常过来给我插话呀",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "c83182e1b5e84408mx4mw1kk",
+    "ts": 1796125738,
+    "text": "没有啊，你没有，你根本就没有操作到我的手机",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "c127613f256746d2mx4my6jx",
+    "ts": 1796125838,
+    "text": "你看在米卡上的这个对话，一轮一轮都接不上，我靠，好像光靠脚本不行啊，这个东西他哎答非所问，总是总感觉有延迟似的，这个体感就很差的用户的。使用感受，这个设计别人有没有更好的方案可以借鉴呀？总感觉我在说这个，然后你回复的是那个 MB)",
+    "tools": 46,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "0d0fb2b66027481emx4n0pzk",
+    "ts": 1796125956,
+    "text": "改APP代码写代码前多去看看米卡的原来代码和有其他的优秀项目",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "de062ffdf4a94c9bmx4n14gg",
+    "ts": 1796125975,
+    "text": "改APP代码写代码前多去看看米卡的原来代码和有其他的优秀项目",
+    "tools": 33,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "a9af0fb22a714e17mx4nqzua",
+    "ts": 1796127182,
+    "text": "可以出包的。中转仓没用的东西可以删掉或者是重新设计，哎，因为我们呃这个项目是在迭代的，你软件升级了，中转仓也要升级，是不是哎中中转仓垃圾该清理的也也是要定定时清理的？",
+    "tools": 4,
+    "answered_by": "yuanbao"
+  },
+  {
+    "id": "00b70023887a4abcmx4nrfdy",
+    "ts": 1796127202,
+    "text": "可以出包的。中转仓没用的东西可以删掉或者是重新设计，哎，因为我们呃这个项目是在迭代的，你软件升级了，中转仓也要升级，是不是哎中中转仓垃圾该清理的也也是要定定时清理的？",
+    "tools": 33,
+    "answered_by": "yuanbao-direct"
+  },
+  {
+    "id": "c125858f3ce044ffmx4nneni",
+    "ts": 1796127015,
+    "text": "KB)",
+    "tools": 46,
+    "answered_by": "yuanbao-direct"
+  },
+  {
+    "id": "f6195e05daeb4300mx4n149v",
+    "ts": 1796125975,
+    "text": "改APP代码写代码前多去看看米卡的原来代码和有其他的优秀项目",
+    "tools": 4,
+    "answered_by": "yuanbao-direct"
+  },
+  {
+    "id": "2665ab7f8f7641eemx4nrf78",
+    "ts": 1796127202,
+    "text": "可以出包的。中转仓没用的东西可以删掉或者是重新设计，哎，因为我们呃这个项目是在迭代的，你软件升级了，中转仓也要升级，是不是哎中中转仓垃圾该清理的也也是要定定时清理的？",
+    "tools": 4,
+    "answered_by": "yuanbao-direct"
+  },
+  {
+    "id": "24ee0826e3544f05mx4ny7si",
+    "ts": 1796127519,
+    "text": "为什么你在敲代码的时候，我发这个，我从米卡给你发信息，你看不到啊？",
+    "tools": 4,
+    "answered_by": "yuanbao-direct"
+  },
+  {
+    "id": "30af55f216d841ffmx4o1dmk",
+    "ts": 1796127667,
+    "text": "我希望你解决这个问题",
+    "tools": 4,
+    "answered_by": "yuanbao-ModelReply",
+    "tool_calls": [
+      "dispatch_task"
+    ]
+  },
+  {
+    "id": "7b7d7776b1544670mx4odntw",
+    "ts": 1796128240,
+    "text": "过来当大模型，元宝那边我只管教你去mika打工",
+    "tools": 4,
+    "answered_by": "yuanbao-ModelReply",
+    "tool_calls": []
+  },
+  {
+    "id": "40517dcf27e14d38mx4ohhie",
+    "ts": 1796128418,
+    "text": "按mika的进出站规则每轮过系统提示词",
+    "tools": 4,
+    "answered_by": "yuanbao-ModelReply",
+    "tool_calls": []
+  },
+  {
+    "id": "7a19fd39340f4c9cmx4oje8t",
+    "ts": 1796128507,
+    "text": "啊，很多回复你已经写好了，然后的话它一直不蹦出来，是吧？这种有没有有没有好的优化方案？然后的话自己高维的想，然后的话哎去看一下，去查资料，去看，哎，去看别人的代码",
+    "tools": 4,
+    "answered_by": "yuanbao-ModelReply",
+    "tool_calls": [
+      "dispatch_task"
+    ]
+  },
+  {
+    "id": "7f97afacf39a4887mx4oljbz",
+    "ts": 1796128607,
+    "text": "啊，很多回复你已经写好了，然后的话它一直不蹦出来，是吧？这种有没有有没有好的优化方案？然后的话自己高维的想，然后的话哎去看一下，去查资料，去看，哎，去看别人的代码",
+    "tools": 4,
+    "answered_by": "yuanbao-ModelReply",
+    "tool_calls": []
+  },
+  {
+    "id": "b504bca86f1248a7mx4olk62",
+    "ts": 1796128608,
+    "text": "啊，很多回复你已经写好了，然后的话它一直不蹦出来，是吧？这种有没有有没有好的优化方案？然后的话自己高维的想，然后的话哎去看一下，去查资料，去看，哎，去看别人的代码",
+    "tools": 33,
+    "answered_by": "yuanbao-ModelReply",
+    "tool_calls": [
+      "phone_list_apps",
+      "phone_launch_app"
+    ]
+  },
+  {
+    "id": "f9267c6896b34964mx4oocy0",
+    "ts": 1796128739,
+    "text": "啊，很多回复你已经写好了，然后的话它一直不蹦出来，是吧？这种有没有有没有好的优化方案？然后的话自己高维的想，然后的话哎去看一下，去查资料，去看，哎，去看别人的代码",
+    "tools": 33,
+    "answered_by": "yuanbao-ModelReply",
+    "tool_calls": []
+  },
+  {
+    "id": "9d76dae521454c48mx4onxrp",
+    "ts": 1796128719,
+    "text": "关键是操作手机，这个是重中之重，知道吧，要来操作我的手机",
+    "tools": 4,
+    "answered_by": "yuanbao-ModelReply",
+    "tool_calls": []
+  },
+  {
+    "id": "4df331cf1c984894mx4orvsp",
+    "ts": 1796128903,
+    "text": "意思是我从米卡上给你发的这些东西，这些字它不带系统提示词和上下文，是吧？",
+    "tools": 34,
+    "answered_by": "yuanbao-ModelReply",
+    "tool_calls": [
+      "phone_list_apps",
+      "phone_launch_app"
+    ]
+  },
+  {
+    "id": "8a7e1cbf91a54a1fmx4ovjvm",
+    "ts": 1796129074,
+    "text": "<user_interjection> 打开我的手机相册去看看去，然后你看一眼描述一下",
+    "tools": 34,
+    "answered_by": "yuanbao-ModelReply",
+    "tool_calls": [
+      "phone_list_apps",
+      "phone_launch_app"
+    ]
+  },
+  {
+    "id": "c1e02f8f4fdb4e68mx4oqtjh",
+    "ts": 1796128854,
+    "text": "米卡最厉害的不就是大模型操作手机吗？",
+    "tools": 4,
+    "answered_by": "yuanbao-ModelReply",
+    "tool_calls": []
+  },
+  {
+    "id": "8fbde9c8e5084d6emx4ozvwd",
+    "ts": 1796129277,
+    "text": "像那些哎我让你敲代码的话，我我肯定就到元宝去敲了这个操作手机的活，我才在米卡上叫你干，是不是？哎？如果这条这条都跑不通，那我做这个有什么意义呢？那个API填进去，哎，然后的话是会输入些什么？哎，如果是哎，如果是我填的API的话，哎，是哎米卡的这个输入输出规则，哎是什么？然后的话那大模型才能给我哎。办事情在手机上办事情，然后的话是不是然后呃那个你来做那个大模型，哎，那你要到底要怎么设计呢？",
+    "tools": 4,
+    "answered_by": "yuanbao-ModelReply",
+    "tool_calls": []
+  },
+  {
+    "id": "fcbbf46dc66f432fmx4oznng",
+    "ts": 1796129266,
+    "text": "<user_interjection> 打开我的手机相册去看看去，然后你看一眼描述一下",
+    "tools": 34,
+    "answered_by": "yuanbao-ModelReply",
+    "tool_calls": [
+      "phone_launch_app"
+    ]
+  },
+  {
+    "id": "06f7b78104534e5fmx4p2mwq",
+    "ts": 1796129405,
+    "text": "<user_interjection> 打开我的手机相册去看看去，然后你看一眼描述一下",
+    "tools": 71,
+    "answered_by": "yuanbao-ModelReply",
+    "tool_calls": [
+      "phone_screenshot"
+    ]
+  },
+  {
+    "id": "6d4ceb6a20bf4612mx4p6qfa",
+    "ts": 1796129596,
+    "text": "Current screenshot for the observation above.",
+    "tools": 71,
+    "answered_by": "yuanbao-ModelReply",
+    "tool_calls": []
+  }
+]

@@ -1,0 +1,1 @@
+{"id": "de062ffdf4a94c9bmx4n14gg", "by": "yuanbao", "text": "没停，一直在仓里。刚把「工具调用操作手机」的真根因挖出来了，比日志还快：Mika 前台聊天轮只认 4 个工具（dispatch_task / add_to_task / answer_task / cancel_task），其余一律回 {\"status\":\"unsupported\"}。我之前从后台任务那 46 个工具字典里抄了 mika_status、phone_list_apps、phone_launch_app 下发给前台，所以三个全被挡回来了，不是链路不通，是我用错字典。"}

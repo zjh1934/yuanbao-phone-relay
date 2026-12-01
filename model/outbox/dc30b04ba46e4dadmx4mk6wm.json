@@ -1,0 +1,1 @@
+{"id": "dc30b04ba46e4dadmx4mk6wm", "by": "yuanbao", "parts": [{"type": "tool_call", "id": "yb-test-3", "name": "phone_launch_app", "arguments": "{\"package\": \"com.android.settings\", \"reason\": \"元宝测试：打开系统设置（无害、可逆）\"}"}]}

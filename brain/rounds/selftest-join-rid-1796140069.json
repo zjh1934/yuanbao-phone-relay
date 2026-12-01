@@ -1,0 +1,31 @@
+{
+  "rid": "selftest-join-rid-1796140069",
+  "ts": 1796140069,
+  "system_hash": "3ddeb364dccb90a8",
+  "system": "You are Mika, the user's personal assistant on their phone. Your job is to get things done",
+  "tools": [
+    "phone_launch_app"
+  ],
+  "tools_schema": [
+    {
+      "name": "phone_launch_app",
+      "description": "",
+      "schema": "{}"
+    }
+  ],
+  "user": "打开相机拍一张",
+  "messages_tail": [
+    {
+      "role": "User",
+      "parts": [
+        {
+          "type": "text",
+          "text": "打开相机拍一张",
+          "name": null,
+          "content": ""
+        }
+      ]
+    }
+  ],
+  "attachments": 0
+}

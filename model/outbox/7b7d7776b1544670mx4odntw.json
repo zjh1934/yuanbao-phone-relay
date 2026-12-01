@@ -1,0 +1,1 @@
+{"id": "7b7d7776b1544670mx4odntw", "by": "yuanbao", "parts": [{"type": "text", "text": "我在了，就按你说的来。刚才那件还在弄，等它报回来我马上告诉你。"}], "stop_reason": "EndTurn", "system_hash": "5798729e569d2220", "note": "前台轮；上一轮已 dispatch_task 同一件事，system 禁止重复起任务；纯第一人称回应，不提内部机制"}
