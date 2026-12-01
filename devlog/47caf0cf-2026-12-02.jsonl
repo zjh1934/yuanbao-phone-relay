@@ -614,3 +614,4 @@
 {"ts":1796162337733,"level":"I","tag":"relay","msg":"本轮工具字典 [wait, ask_user, request_confirmation, end_not_done, knowledge_search, knowledge_read, skill_search, skill_read, skill_save, memory_search, memory_save, memory_edit, profile_edit, schedule_task, spawn_agent, task_memory_search, task_memory_timeline, task_memory_step, mika_status, view_past_sc"}
 {"ts":1796162337734,"level":"I","tag":"relay","msg":"请求 d93689b31ca34298mx58ohmu 写入中（messages=21, tools=70）"}
 {"ts":1796162342880,"level":"I","tag":"relay","msg":"请求 d93689b31ca34298mx58ohmu 已进仓，等回执"}
+{"ts":1796162395052,"level":"I","tag":"relay","msg":"旁支 side_other\/d2a8e0eec2814360mx58pnim 已进仓并回仓"}
