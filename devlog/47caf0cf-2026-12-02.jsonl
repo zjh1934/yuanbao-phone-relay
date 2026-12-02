@@ -678,3 +678,12 @@
 {"ts":1796188417649,"level":"I","tag":"relay","msg":"上一步工具结果 {\"status\":\"started\",\"task_id\":\"19ed6845-f52e-4351-bae8-2fa39148f9c6\"}"}
 {"ts":1796190244305,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
 {"ts":1796190738986,"level":"I","tag":"start","msg":"devlog 启动，每 3 分钟追加上传"}
+{"ts":1796190740670,"level":"I","tag":"relay","msg":"门铃已接上（GitHub 条件请求）"}
+{"ts":1796190750010,"level":"I","tag":"relay","msg":"窗口已开，本地入职卡就位：d63c6a3d-a972-4c06-9b29-88ca04d1323b（new=true request=false，仓凭证等真请求再写）"}
+{"ts":1796190750074,"level":"I","tag":"relay","msg":"窗口已开，本地入职卡就位：d63c6a3d-a972-4c06-9b29-88ca04d1323b（new=false request=false，仓凭证等真请求再写）"}
+{"ts":1796190757714,"level":"I","tag":"relay","msg":"本轮工具字典 [dispatch_task, add_to_task, answer_task, cancel_task]"}
+{"ts":1796190757715,"level":"I","tag":"relay","msg":"请求 a786dbb2f05041c3mx5plmpo 写入中（messages=1, tools=4）"}
+{"ts":1796190761259,"level":"I","tag":"relay","msg":"对话快照：2 个"}
+{"ts":1796190762474,"level":"I","tag":"relay","msg":"请求 a786dbb2f05041c3mx5plmpo 已进仓，等回执"}
+{"ts":1796190793831,"level":"I","tag":"relay","msg":"对话已删，墓碑已写、存活快照已更新：51096505-8926-42ba-a169-ecae0cb0c422"}
+{"ts":1796190806380,"level":"I","tag":"relay","msg":"对话已删，墓碑已写、存活快照已更新：19ed6845-f52e-4351-bae8-2fa39148f9c6"}
