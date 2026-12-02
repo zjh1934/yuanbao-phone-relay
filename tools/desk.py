@@ -50,10 +50,6 @@ ROUNDS_CACHE = ".yuanbao_rounds" # 304 时复用的轮次文件名列表
 INBOX_CACHE = ".yuanbao_inbox"   # 从 model/inbox 兜底捞到的轮次（rid -> ts）
 TASK_FILE = ".yuanbao_task"      # 跨轮参考清单（criteria + 已确认）
 LAST_FILE = ".yuanbao_last"      # 刚交掉回执的 rid：wait 只跳过它，不再跳过当前待办
-# Mika 派完任务后会自己开一轮「只说话」的确认轮：tools 只有这四个。
-# 这一轮按它自带的 system 只该回一段文字；真正点屏幕的轮次 tools 远不止这四个。
-# 用它区分本轮形态，不靠上游文案硬编码，也不另写一套规矩。
-TALK_TOOLS = {"dispatch_task", "add_to_task", "answer_task", "cancel_task"}
 # APP 等回执上限 20 分钟；超过 25 分钟仍无回执的轮次，手机侧早已 conclude，
 # 写回执也没人收。跳过它，别让队列永远卡在一个死轮次上（文件仍保留）。
 STALE_ROUND_TTL = 25 * 60
@@ -627,224 +623,25 @@ def is_gone(t):
         return False
 
 
-def is_exec_round(page):
-    """本轮 tools 里有没有「派活四件套」之外的动作 → 这一轮是执行轮。"""
-    names = {t.get("name") for t in (page.get("tools") or [])
-             if isinstance(t, dict)}
-    return bool(names - TALK_TOOLS)
-
-
-def extract_progress(page):
-    """从历史 Assistant 文本里抽出 <task_progress> 的 criteria 和 confirmed。
-
-    第一轮的 criteria 是用户要的可观察结果；后面的 confirmed 是每一步用证据
-    划掉的项。这份清单跨轮存活，避免「交完一份就以为整件活办完了」。
-    """
-    criteria, done = [], set()
-    for m in page.get("messages", []):
-        for p in m.get("parts", []):
-            if p.get("type") != "text":
-                continue
-            txt = str(p.get("text", ""))
-            for mm in re.finditer(r"<task_progress>(.*?)</task_progress>", txt, re.S):
-                try:
-                    o = json.loads(mm.group(1))
-                except Exception:
-                    continue
-                for i, c in enumerate(o.get("criteria") or [], 1):
-                    if isinstance(c, dict):
-                        c = c.get("text") or c.get("label") or str(c)
-                    if i not in [x["id"] for x in criteria]:
-                        criteria.append({"id": i, "text": str(c), "done": False})
-                for c in o.get("confirmed") or []:
-                    if isinstance(c, dict):
-                        done.add(int(c.get("id", 0)))
-                    elif isinstance(c, int):
-                        done.add(c)
-    for c in criteria:
-        if c["id"] in done:
-            c["done"] = True
-    return criteria
-
-
-def task_view(page, t, is_exec=True):
-    """只作参考：把本轮 messages 里的进度块与本地缓存拼成一份清单。
-
-    Mika 自己的清单由上游 TaskProgressTracker 管：进度块必须写在「执行轮」
-    的回执文本里，AgentLoop 的 CompletionPlanBlock 才会取走、剥离、建出
-    界面上那张 0/N 卡；下一轮用 runtime_state 的 "Pending goal IDs" 提醒。
-    这里不再往仓里写平行的 task.json —— 那份上游根本不认，写再多也关不掉
-    卡片，还白烧配额。
-    """
-    local = {}
-    try:
-        local = json.load(open(TASK_FILE, encoding="utf-8"))
-    except Exception:
-        pass
-    base = local.get("criteria") or []
-    cur = extract_progress(page)
-    merged = {}
-    for c in base + cur:
-        if not isinstance(c, dict) or "id" not in c:
-            continue
-        k = int(c["id"])
-        prev = merged.get(k, {"id": k, "text": "", "done": False})
-        merged[k] = {"id": k, "text": c.get("text") or prev["text"],
-                     "done": bool(prev.get("done") or c.get("done"))}
-    rows = [merged[k] for k in sorted(merged)]
-    try:
-        json.dump({"criteria": rows, "ts": int(time.time())},
-                  open(TASK_FILE, "w", encoding="utf-8"), ensure_ascii=False)
-    except Exception:
-        pass
-    if not rows:
-        if is_exec:
-            return ('【目标清单 · 参考】这一轮还没有 criteria。按 system 要求，'
-                    '在第一个 tool_call 的同一份回执文本里写 '
-                    '<task_progress>{"criteria":["结果一","结果二"]}</task_progress>，'
-                    'Mika 的任务卡才会建起来。\n')
-        return ('【目标清单 · 参考】这一轮按角色说明给文字即可；'
-                '清单由执行轮第一份带 tool_call 的回执建立，别在这一轮写。\n')
-    left = [c for c in rows if not c["done"]]
-    out = ["【目标清单 · 参考，以本轮 system 与 runtime_state 的 Pending goal IDs 为准】"]
-    for c in rows:
-        out.append("  %s %d. %s" % ("✓" if c["done"] else "□", c["id"], c["text"]))
-    if left:
-        if is_exec:
-            out.append('还有 %d 项没有证据标记完成：继续出 tool_call；看到结果就在同一份'
-                       '回执文本里写 '
-                       '<task_progress>{"confirmed":[{"id":N,"evidence":"……"}]}</task_progress>'
-                       ' 划掉它。' % len(left))
-        else:
-            out.append("还有 %d 项没有证据标记完成。这一轮按角色说明给文字，"
-                       "交完立刻 wait 接执行轮去推进。" % len(left))
-    else:
-        out.append("清单各项都有确认证据；仍要按本轮 system 判断能否收尾。")
-    return "\n".join(out) + "\n"
-
-
-def observation_view(page):
-    """把最新工具结果里的观测质量、定位失败、帧时序挑到最前面。"""
-    msgs = page.get("messages") or []
-    last = None
-    for m in reversed(msgs):
-        for p in m.get("parts", []):
-            if p.get("type") == "tool_result":
-                last = str(p.get("content", ""))
-                break
-        if last is not None:
-            break
-    flags = page.get("observation_flags") or {}
-    out = ["\n【本轮观测诊断 · 先看这个再决定下一个动作】"]
-    if page.get("frame_is_current") is False:
-        out.append("· 这一轮最后一条消息没有截图。最近一帧是 msg[%s] 的旧画面，"
-                   "不是当前屏；别拿它当现在的界面来点。" % page.get("frame_index", "?"))
-    if page.get("latest_snapshot_id"):
-        out.append("· 本轮最新 snapshotId：%s。回执里引用的 ref / snapshotId 必须来自本轮观测。" %
-                   page["latest_snapshot_id"])
-    if flags:
-        out.append("· APP 标注的观测标记：%s" % json.dumps(flags, ensure_ascii=False))
-    if last:
-        try:
-            o = json.loads(last)
-        except Exception:
-            o = {}
-        if isinstance(o, dict):
-            for k in ("treeQuality", "imageReason", "screenChangedDuringRead",
-                      "readable", "found", "reason", "snapshotId", "screenshotId",
-                      "total", "truncated", "currentApp"):
-                if k in o:
-                    out.append("· %s = %s" % (k, json.dumps(o[k], ensure_ascii=False)[:120]))
-            if o.get("treeQuality") in ("partial", "unusable"):
-                out.append("· 控件树是部分的，再 observe 也补不全：按 system 走 visibleText + 截图，"
-                           "或用 phone_find_visually / phone_describe，别说「看不清」就收尾。")
-            if o.get("found") is False or o.get("reason") == "not_found":
-                out.append("· 上一步没找到目标：换一种描述、用屏上精确文字、phone_describe 读整屏、"
-                           "view_past_screens 回看旧帧，或 handle_obstacle / phone_back 绕开弹窗；"
-                           "工具字典里有这些，别退化成一句纯文字。")
-            screen = o.get("screen") or {}
-            if isinstance(screen, dict):
-                for k in ("snapshotId", "full", "truncated", "treeQuality"):
-                    if k in screen:
-                        out.append("· screen.%s = %s" % (k, json.dumps(screen[k], ensure_ascii=False)[:100]))
-    out.append("· 截图落在 frames/，文件名带 msg 序号与 screenshotId；打开亲眼看，分清哪张是当前帧。")
-    return "\n".join(out) + "\n"
-
-
-def validate_refs(o, page):
-    """回执里引用的 ref / snapshotId 必须在本轮 messages 里出现过。
-
-    stale ref 是最容易静默点错元素的坑：树一变旧 @eN 全作废。宁可挡回
-    重新 observe，也不要让动作打到一个不确定的目标上。
-    """
-    blob = json.dumps(page.get("messages", []), ensure_ascii=False)
-    for p in o.get("parts") or []:
-        if p.get("type") != "tool_call":
-            continue
-        a = p.get("arguments") or p.get("args") or "{}"
-        a = a if isinstance(a, str) else json.dumps(a, ensure_ascii=False)
-        refs = re.findall(r'@[ev]\d+', a)
-        snaps = re.findall(r'"snapshotId"\s*:\s*"([^"]+)"', a)
-        for r in refs:
-            if r not in blob:
-                return False, ("回执用了 %s，但这一轮的观测里没有它。先出 phone_observe / "
-                               "phone_find_visually 重新拿本轮 ref，别用旧印象。" % r)
-        for sn in snaps:
-            if sn not in blob:
-                return False, ("回执用了 snapshotId %s，本轮观测里没有。重新 observe 拿当前快照。" % sn)
-    return True, ""
-
-
 def build_view(page, t, pos=1, total=1):
-    """把这一轮摊开打印。messages 一字不裁，截图落盘。"""
-    names = [x.get("name") for x in page.get("tools", [])]
+    """把 Mika 这一轮原样摊开。只做搬运，不替模型判断该回什么。
+
+    v0.18 删掉了形态判定、目标清单、进度块教学、观测诊断、ref 校验 ——
+    那些都是在 Mika 自带 system 之外另立的一套规矩。14:00 那轮 system
+    明明写着「anything that needs doing … you start with a tool」，模型
+    本来会 dispatch_task，却被「本轮形态：按角色说明回文字的轮次」引到
+    回了一句纯文字，后台任务根本没起。规矩只在 system 里，这里不添一字。
+    """
     out = []
     out.append("=" * 64)
     out.append("窗口 tid : %s" % t)
     out.append("本轮 rid : %s   （待办 %d/%d）" % (page.get("rid", ""), pos, total))
-    out.append("第几步   : %s" % page.get("task_step", 1))
-    out.append("任务状态 : %s" % json.dumps(page.get("task_state"), ensure_ascii=False))
     out.append("=" * 64)
-    ex = is_exec_round(page)
-    out.append(task_view(page, t, ex))
-    out.append(observation_view(page))
-    if ex:
-        progress_hint = (
-            '\n【进度块只写在执行轮】这一轮是真正去点屏幕的那一轮。第一次出 '
-            'tool_call 时，把 <task_progress>{"criteria":["可观察结果一",'
-            '"可观察结果二"]}</task_progress> 放在同一份回执的 text 里，'
-            'Mika 的 AgentLoop 会取走它、界面上的任务卡才会建起来。之后每看到'
-            '一项结果，写 <task_progress>{"confirmed":[{"id":N,'
-            '"evidence":"……"}]}</task_progress> 划掉它。'
-            '别把进度块写在只有派活四件套的那一轮：那一轮 system 没有这条约定、'
-            '也不走 AgentLoop，写进去只会原样显示成一段 JSON 气泡。\n')
-    else:
-        progress_hint = (
-            '\n【这一轮别写进度块】按角色说明给文字就行。<task_progress> 只在'
-            '真正去点屏幕的执行轮第一份带 tool_call 的回执里写；写在这一轮'
-            '没人解析，会原样显示成 JSON 气泡。交完立刻 wait 接下一份。\n')
-    out.append("""
-【先读这一段 · 每一轮都要重新读】
-下面【system 全文】就是 Mika 给这一轮的全部规矩：要不要出 tool_call、
-出哪一个、工具结果回来下一步怎么接、什么时候可以收尾，全写在里面。
-【tools】就是这一轮能动的手，工具名和参数只从这一份取 —— 轮与轮之间
-工具集会变、system 也会整段变，绝不沿用上一轮的印象。
-每一轮按它自带的角色说明写回执：这一轮要一段文字就给一段文字，要动作
-就出 tool_call，别拿别的轮次的印象替这一轮做决定。角色说明要动作的那一轮，
-事没办完就继续出 tool_call（一次一个动作），只有确实办成了才回纯文字收尾；
-角色说明要文字的那一轮，按它给文字，交完立刻 python3 desk.py wait 接下一份，
-别停在这一轮，也别替下一轮提前出动作。
-上一步的工具结果会进下一轮 messages（控件树 ref、snapshotId 都在里面），
-截图自动落盘请打开亲眼看。按序来，不挑、不跳、不拿旧 rid 死等。
-本轮工具数 %d，本轮形态：%s。
-%s
-""" % (len(names), "执行轮" if ex else "按角色说明回文字的轮次", progress_hint))
-    out.append("【这一轮的角色说明 system 全文】（按它来写这一轮）\n")
-    out.append(page.get("system", "") or "（与上一轮相同）")
-    out.append("\n\n【这一轮能用的工具 tools】\n")
+    out.append("【这一轮的角色说明 · system 全文】\n")
+    out.append(page.get("system", "") or "（这一轮没给 system）")
+    out.append("\n\n【这一轮能用的工具 · tools】\n")
     out.append(json.dumps(page.get("tools", []), ensure_ascii=False, indent=2))
-    out.append("\n【用户这一句】\n%s" % (clean_words(user_text(page)) or "（见下方 messages）"))
-    out.append("\n【messages 全文：含上一步工具结果、控件树 ref / snapshotId】\n")
+    out.append("\n【对话经过 · messages 全文：含上一步工具结果、控件树、截图】\n")
     for i, m in enumerate(page.get("messages", [])):
         parts = []
         for p in m.get("parts", []):
@@ -856,20 +653,22 @@ def build_view(page, t, pos=1, total=1):
                 try:
                     with open(fn, "wb") as f:
                         f.write(base64.b64decode(p["base64"]))
-                    role = ("本轮最新帧" if i == page.get("frame_index")
-                            else "旧帧：上一步的屏幕，不是当前屏")
+                    role = ("本轮最新帧" if i == page.get("frame_index") else "旧帧")
                     parts.append({"type": "image", "file": fn,
                                   "w": p.get("w"), "h": p.get("h"),
-                                  "screenshot_id": sid, "frame_role": role,
-                                  "note": "请打开亲眼看；%s" % role})
+                                  "screenshot_id": sid, "frame_role": role})
                 except Exception:
                     parts.append({"type": "image", "note": "落盘失败"})
             else:
                 parts.append(p)
         out.append(json.dumps({"role": m.get("role"), "parts": parts},
                              ensure_ascii=False))
-    out.append("\n【回执形状】\n%s" %
-               json.dumps(page.get("output_shape", {}), ensure_ascii=False, indent=2))
+    out.append("\n【回执 · 一段 JSON，rid 由 write 自己带上】\n"
+               '{"parts":[{"type":"text","text":"……"}],"stop_reason":"EndTurn"}\n'
+               '{"parts":[{"type":"tool_call","id":"c1","name":"工具名",'
+               '"arguments":"{}"}],"stop_reason":"ToolUse"}')
+    out.append("\n按这一轮自带的角色说明和工具自己决定回什么；工具名只从这一份 tools 取。"
+               "交完用 python3 desk.py write，再用 python3 desk.py wait 接下一份。")
     out.append("\n" + "=" * 64)
     return "\n".join(out)
 
@@ -902,15 +701,13 @@ def cmd_read(args):
                 print(build_view(legacy, t, 1, 1))
                 return 0
         print("窗口 %s 已核对，暂时没有待办轮次。" % t)
-        print("在 Mika 这个窗口里发一句，APP 会把那一轮写进仓；等一下再 read，别拿模板凑一份。")
+        print("在 Mika 这个窗口里发一句，APP 会把那一轮写进仓；等一下再 read。")
         return 0
     try:
         pos = [p.get("rid") for p in pending].index(page.get("rid")) + 1
     except ValueError:
         pos = 1
     print(build_view(page, t, pos, len(pending)))
-    if len(pending) > pos:
-        print("\n【注意】后面还有 %d 个待办轮次，交完这一份立刻 wait 接着处理，别停。" % (len(pending) - pos))
     return 0
 
 
@@ -982,11 +779,6 @@ def cmd_write(args):
         print("没交：%s" % why)
         return 1
     t, page, name = current_page()
-    if page:
-        ok, why = validate_refs(o, page)
-        if not ok:
-            print("没交：%s" % why)
-            return 1
     rid = o.get("rid") or (page or {}).get("rid")
     if not rid:
         print("拿不到 rid，先 read")
@@ -1052,10 +844,8 @@ def cmd_wait(args):
             print(build_view(page, t, 1, 1))
             return 0
         if i % 5 == 4:
-            print("  …还在岗（%d 分钟）。这是等待，不是完成；别因此回一段收尾文字。"
-                  % (i + 1))
-    print("【等待预算用完，不是任务完成】这件活没结束，也不是没轮次。"
-          "重新 python3 desk.py wait 接着在岗。")
+            print("  …还在岗（%d 分钟）。" % (i + 1))
+    print("等待结束，这段时间里没有新的待办轮次。重新 python3 desk.py wait 接着在岗。")
     return 0
 
 
