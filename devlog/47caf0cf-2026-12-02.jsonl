@@ -653,3 +653,4 @@
 {"ts":1796183126248,"level":"I","tag":"relay","msg":"请求 22b4113ef26e4657mx5l1txr 已进仓，等回执"}
 {"ts":1796184035757,"level":"I","tag":"start","msg":"devlog 启动，每 3 分钟追加上传"}
 {"ts":1796184036727,"level":"I","tag":"relay","msg":"门铃已接上（GitHub 条件请求）"}
+{"ts":1796185118422,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
