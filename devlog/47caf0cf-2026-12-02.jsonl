@@ -672,3 +672,7 @@
 {"ts":1796188257745,"level":"I","tag":"relay","msg":"请求 0d58770ee3b446b9mx5o3vis 已进仓，等回执"}
 {"ts":1796188260380,"level":"I","tag":"relay","msg":"请求 e470a35779be43admx5o3wh6 已进仓，等回执"}
 {"ts":1796188261844,"level":"I","tag":"relay","msg":"窗口已开，凭证+入职卡就位：19ed6845-f52e-4351-bae8-2fa39148f9c6 \/ 19ed6845（new=true request=false）"}
+{"ts":1796188264169,"level":"I","tag":"relay","msg":"对话快照：1 个"}
+{"ts":1796188266044,"level":"I","tag":"relay","msg":"对话快照：1 个"}
+{"ts":1796188417645,"level":"I","tag":"relay","msg":"请求 0d58770ee3b446b9mx5o3vis 收到回执（parts=1）"}
+{"ts":1796188417649,"level":"I","tag":"relay","msg":"上一步工具结果 {\"status\":\"started\",\"task_id\":\"19ed6845-f52e-4351-bae8-2fa39148f9c6\"}"}
