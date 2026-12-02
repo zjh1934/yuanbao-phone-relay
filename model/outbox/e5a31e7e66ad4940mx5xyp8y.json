@@ -1,0 +1,1 @@
+{"id": "e5a31e7e66ad4940mx5xyp8y", "by": "desk", "thread": "b4ed39ef-2f1a-442b-8c29-d8e5aaf2762c", "parts": [{"type": "text", "text": "好，微信那条不做了。"}, {"type": "tool_call", "id": "c1", "name": "cancel_task", "arguments": "{\"words\":\"微信任务被我放弃了\",\"task_id\":\"56cb68e3-1348-42a1-b79d-5787febcae89\"}"}], "stop_reason": "ToolUse"}
