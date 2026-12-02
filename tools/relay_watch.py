@@ -1331,17 +1331,63 @@ def _rm_tree(base, depth=0):
     return n
 
 
+def sweep_ghost_threads():
+    """清掉 dispatch_task 的 task_id 被误当成窗口写出来的空 thread。
+
+    判据刻意保守，零误伤真窗口：有 window.json、但 rounds/ 一个文件都没有、
+    不在存活快照里、也不是已删对话，且 window.json 的 ts 距今超过 30 分钟。
+    真窗口就算一直没发话，也会在存活快照里；task_id 永远不会有 rounds。
+    """
+    c, items = api(THREADS)
+    if c != 200 or not isinstance(items, list):
+        return 0
+    snap = alive_snapshot() or set()
+    dead = dead_tids()
+    now = int(time.time())
+    n = 0
+    for x in items:
+        tid = x.get('name', '')
+        if x.get('type') != 'dir' or not re.match(r'^[0-9a-f]{8}-', tid):
+            continue
+        if tid in snap or tid in dead or tid == '_legacy':
+            continue
+        wtxt, _ = read_text('%s/%s/window.json' % (THREADS, tid))
+        try:
+            win = json.loads(wtxt) if wtxt else None
+        except Exception:
+            win = None
+        if not isinstance(win, dict) or not win.get('tid'):
+            continue
+        ts = int(win.get('ts') or 0)
+        if ts and now - ts < 30 * 60:
+            continue        # 刚写的，可能只是真窗口还没发第一句
+        cr, rounds = api('%s/%s/rounds' % (THREADS, tid))
+        if cr == 200 and isinstance(rounds, list) and rounds:
+            continue        # 有轮次 = 真窗口，绝不动
+        before = n
+        n += _rm_tree('%s/%s' % (THREADS, tid))
+        for q in ('%s/%s.json' % (INVITES, tid),
+                  '%s/%s.json' % (CLAIMS, tid),
+                  INVITE_PUSH % tid):
+            if _delete(q):
+                n += 1
+        if n > before:
+            log('GC', '清幽灵 thread', tid[:8])
+    return n
+
+
 def gc_once(force=False):
     """Mika 删掉一个对话 → 仓里关于它的一切都删掉。只在墓碑/快照变化时全量跑。"""
     tombs = tombstone_ids()
     snap = alive_snapshot()
+    ghost = sweep_ghost_threads()
     h = hashlib.md5(json.dumps(sorted(snap or []), ensure_ascii=False).encode()).hexdigest()[:12]
     if not force and not tombs and h == _GC.get('snap'):
         return 0
     dead = dead_tids(force=True)
     if not dead:
         _GC['snap'] = h
-        return 0
+        return ghost
     rids = rids_of(dead)
     remember_dead(dead)
     n = 0
@@ -1388,7 +1434,7 @@ def gc_once(force=False):
     _GC['snap'] = h
     # 不再 publish_next_round：APP 每轮直接写 threads/<tid>/next_round.json，
     # 守望重算会用旧 inbox 把当前轮覆盖掉。
-    return n
+    return n + ghost
 
 
 def once():
