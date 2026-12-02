@@ -929,3 +929,4 @@
 {"ts":1796204930130,"level":"I","tag":"relay","msg":"请求 bae031e7f3a24d78mx5y1bxx 已进仓，等回执"}
 {"ts":1796206134564,"level":"I","tag":"relay","msg":"请求 bae031e7f3a24d78mx5y1bxx 等不到回执，已停住"}
 {"ts":1796208226593,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796222324572,"level":"I","tag":"start","msg":"devlog 启动，每 5 分钟合并上传"}
