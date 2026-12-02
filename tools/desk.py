@@ -29,6 +29,7 @@
   python3 desk.py release               # 放弃这个窗口
 """
 import base64
+import hashlib
 import json
 import os
 import re
@@ -48,6 +49,14 @@ ETAG_FILE = ".yuanbao_etag"      # 目录清单的 ETag：304 不计费，省 PA
 ROUNDS_CACHE = ".yuanbao_rounds" # 304 时复用的轮次文件名列表
 INBOX_CACHE = ".yuanbao_inbox"   # 从 model/inbox 兜底捞到的轮次（rid -> ts）
 TASK_FILE = ".yuanbao_task"      # 跨轮存活的待办清单（criteria + 已确认）
+# Mika 派完任务后会自己开一轮「只说话」的确认轮：tools 只有这四个。
+# 这一轮按它自带的 system 只该回一段文字；真正点屏幕的轮次 tools 远不止这四个。
+# 用它区分本轮形态，不靠上游文案硬编码，也不另写一套规矩。
+TALK_TOOLS = {"dispatch_task", "add_to_task", "answer_task", "cancel_task"}
+# APP 等回执上限 20 分钟；超过 25 分钟仍无回执的轮次，手机侧早已 conclude，
+# 写回执也没人收。跳过它，别让队列永远卡在一个死轮次上（文件仍保留）。
+STALE_ROUND_TTL = 25 * 60
+_LAST_STALE = 0
 FRAMES = "frames"
 UA = {"User-Agent": "yuanbao-desk/1.0"}
 
@@ -114,10 +123,18 @@ def window_info(t):
     这就是「卡 ↔ 窗口」的匹配点：卡上印的短码必须和仓里这份一致。
     不存在 = 卡贴错了 / 窗口已被删，立刻说清，不再空等 80 秒。
     """
-    v = raw_json("threads/%s/window.json" % t)
-    if isinstance(v, dict) and v.get("code"):
-        return v
-    return None
+    path = "threads/%s/window.json" % t
+    v = None
+    if token():
+        c, d, _ = api_call(path)
+        if c == 200 and isinstance(d, dict) and d.get("content"):
+            try:
+                v = json.loads(base64.b64decode(d["content"]).decode("utf-8", "replace"))
+            except Exception:
+                pass
+    if not (isinstance(v, dict) and v.get("code")):
+        v = raw_json(path)
+    return v if isinstance(v, dict) and v.get("code") else None
 
 
 def alive_snapshot():
@@ -157,7 +174,7 @@ def tid():
 
 
 # ---------------------------------------------------------------- 匿名读（零配额）
-def raw_get(path, tries=2, timeout=8):
+def raw_get(path, tries=1, timeout=4):
     """公开仓 raw 直取；?t= 破 CDN 缓存。不调 REST、不计数、不带凭据。
 
     永不抛异常：404 = 正常「不存在」秒回；超时/5xx 短重试一次，还不行返回 None。
@@ -256,19 +273,46 @@ def list_rounds(t, fresh=False):
     return names
 
 
+PAGES_CACHE = ".yuanbao_pages"      # 读过的轮次页落盘缓存（append-only，永不变）
+
+
+def _page_cache_path(path):
+    return os.path.join(PAGES_CACHE, hashlib.md5(path.encode()).hexdigest() + ".json")
+
+
 def read_page(path):
-    """读一份轮次页，优先带凭据的 contents GET：实时、无 CDN 缓存延迟，
-    一次只读本窗口那 1~3 个文件，配额开销极小。失败再退回匿名 raw。"""
+    """读一份轮次页。
+
+    实测 raw.githubusercontent 对中转仓这些新文件经常挂到 6~8 秒才超时，
+    而带凭据的 contents GET 稳定 0.4 秒。所以单文件反过来：优先 GET，
+    raw 只兜底。再加落盘缓存 —— 轮次文件只新建、从不改，第二次 read
+    直接读本地，wait 反复轮询几乎零网络请求，也不烧配额。
+    """
+    cp = _page_cache_path(path)
+    try:
+        c = json.load(open(cp, encoding="utf-8"))
+        if isinstance(c, dict) and c.get("rid"):
+            return c
+    except Exception:
+        pass
+    obj = None
     if token():
-        c, d, _ = api_call(path)
-        if c == 200 and isinstance(d, dict) and d.get("content"):
+        st, d, _ = api_call(path)
+        if st == 200 and isinstance(d, dict) and d.get("content"):
             try:
-                p = json.loads(base64.b64decode(d["content"]).decode("utf-8", "replace"))
-                if isinstance(p, dict) and p.get("rid"):
-                    return p
+                obj = json.loads(base64.b64decode(d["content"]).decode("utf-8", "replace"))
             except Exception:
-                pass
-    return raw_json(path)
+                obj = None
+    if not (isinstance(obj, dict) and obj.get("rid")):
+        obj = raw_json(path)
+    if isinstance(obj, dict) and obj.get("rid"):
+        try:
+            os.makedirs(PAGES_CACHE, exist_ok=True)
+            json.dump(obj, open(cp, "w", encoding="utf-8"), ensure_ascii=False)
+        except Exception:
+            pass
+        return obj
+    return obj
 
 
 def load_inbox_cache():
@@ -362,12 +406,20 @@ def all_pending(t, fresh=False):
 
     rounds/ 是主路径；model/inbox 是兜底 —— APP 万一漏写一轮，这一轮也不会丢。
     """
+    global _LAST_STALE
     items = {}
+    _LAST_STALE = 0
     for name in list_rounds(t, fresh=fresh):
         m = re.match(r"^\d+-(.+)\.json$", name)
         rid = m.group(1) if m else name[:-5]
         page = read_page("threads/%s/rounds/%s" % (t, name))
-        if isinstance(page, dict) and page.get("rid") and not has_reply(page["rid"]):
+        if not isinstance(page, dict) or not page.get("rid"):
+            continue
+        ts = int(page.get("ts") or 0)
+        if ts and int(time.time()) - ts > STALE_ROUND_TTL and not has_reply(page["rid"]):
+            _LAST_STALE += 1
+            continue        # 手机侧已超时停住，别占着队列头
+        if not has_reply(page["rid"]):
             items[page["rid"]] = (page.get("seq") or page.get("ts") or 0,
                                   name, page)
     # 兜底只在主路径里没有待办时才跑：rounds 正常时一次都不扫 inbox，
@@ -383,6 +435,30 @@ def all_pending(t, fresh=False):
     return [v for _, v in sorted(items.items(), key=lambda kv: (kv[1][0], kv[0]))]
 
 
+_OUTBOX = {"ts": 0.0, "etag": None, "rids": set()}
+
+
+def outbox_rids(force=False):
+    """一次列目录拿到所有已回执 rid，带 If-None-Match（304 不计费）。
+
+    旧版对每个 rid 单独 raw GET 一个多半 404 的文件，实测单个挂到 8.5 秒，
+    三个轮次 read 要 71 秒。目录没变时这里一个 304 就完事。
+    """
+    now = time.time()
+    if not force and now - _OUTBOX["ts"] < 2.0:
+        return _OUTBOX["rids"]
+    c, d, tag = api_call("model/outbox", etag=_OUTBOX["etag"])
+    if c == 304:
+        _OUTBOX["ts"] = now
+        return _OUTBOX["rids"]
+    if c == 200 and isinstance(d, list):
+        _OUTBOX["rids"] = {x.get("name", "")[:-5] for x in d
+                           if isinstance(x, dict) and x.get("name", "").endswith(".json")}
+        _OUTBOX["etag"] = tag
+    _OUTBOX["ts"] = now
+    return _OUTBOX["rids"]
+
+
 def has_reply(rid):
     """这一轮是不是已经交过回执了。
 
@@ -391,7 +467,7 @@ def has_reply(rid):
     """
     if str(rid) in load_done():
         return True
-    return raw_get("model/outbox/%s.json" % rid, tries=1) is not None
+    return str(rid) in outbox_rids()
 
 
 def next_pending(t, skip_rid=None, fresh=False):
@@ -476,6 +552,8 @@ def cmd_join(args):
 
 
 def cmd_release(args):
+    import shutil
+    shutil.rmtree(PAGES_CACHE, ignore_errors=True)
     for p in (AUTH_FILE, DONE_FILE, ETAG_FILE, ROUNDS_CACHE, INBOX_CACHE, TASK_FILE):
         if os.path.exists(p):
             os.remove(p)
@@ -516,6 +594,13 @@ def is_gone(t):
         return False
 
 
+def is_exec_round(page):
+    """本轮 tools 里有没有「派活四件套」之外的动作 → 这一轮是执行轮。"""
+    names = {t.get("name") for t in (page.get("tools") or [])
+             if isinstance(t, dict)}
+    return bool(names - TALK_TOOLS)
+
+
 def extract_progress(page):
     """从历史 Assistant 文本里抽出 <task_progress> 的 criteria 和 confirmed。
 
@@ -549,14 +634,24 @@ def extract_progress(page):
     return criteria
 
 
-def task_view(page, t):
+def task_view(page, t, is_exec=True):
     """合并本地清单与仓里清单（换新打工对话也能接上），返回展示文本。"""
     local = {}
     try:
         local = json.load(open(TASK_FILE, encoding="utf-8"))
     except Exception:
         pass
-    remote = raw_json("threads/%s/task.json" % t)
+    tpath = "threads/%s/task.json" % t
+    remote = None
+    if token():
+        c, d, _ = api_call(tpath)
+        if c == 200 and isinstance(d, dict) and d.get("content"):
+            try:
+                remote = json.loads(base64.b64decode(d["content"]).decode("utf-8", "replace"))
+            except Exception:
+                pass
+    if remote is None:
+        remote = raw_json(tpath)
     base = local.get("criteria") or (remote or {}).get("criteria") or []
     cur = extract_progress(page)
     merged = {}
@@ -573,17 +668,20 @@ def task_view(page, t):
         json.dump(st, open(TASK_FILE, "w", encoding="utf-8"), ensure_ascii=False)
     except Exception:
         pass
-    # 仓里也留一份，新对话 join 后 read 能接上（只更新，不追加，不烧目录）
+    # 仓里也留一份，新对话 join 后 read 能接上。内容没变就不 PUT：
+    # 每轮 read 都写一次是纯浪费配额，清单本来就没动。
     if token():
-        path = "threads/%s/task.json" % t
+        path = tpath
         c, d, _ = api_call(path)
         sha = d.get("sha") if isinstance(d, dict) else None
-        body = {"message": "task progress", "branch": BRANCH,
-                "content": base64.b64encode(
-                    json.dumps(st, ensure_ascii=False).encode()).decode()}
-        if sha:
-            body["sha"] = sha
-        api_call(path, "PUT", body)
+        old_st = remote if isinstance(remote, dict) else {}
+        if old_st.get("criteria") != rows:
+            body = {"message": "task progress", "branch": BRANCH,
+                    "content": base64.b64encode(
+                        json.dumps(st, ensure_ascii=False).encode()).decode()}
+            if sha:
+                body["sha"] = sha
+            api_call(path, "PUT", body)
     if not rows:
         return "【这件活的目标清单】本轮还没给 criteria —— 第一次出 tool_call 时按 system 要求列出可观察结果。\n"
     left = [c for c in rows if not c["done"]]
@@ -591,7 +689,11 @@ def task_view(page, t):
     for c in rows:
         out.append("  %s %d. %s" % ("✓" if c["done"] else "□", c["id"], c["text"]))
     if left:
-        out.append("还有 %d 项没有证据标记完成：事没办完，别回不带 tool_call 的纯文字收尾。" % len(left))
+        if is_exec:
+            out.append("还有 %d 项没有证据标记完成：事没办完，别回不带 tool_call 的纯文字收尾。" % len(left))
+        else:
+            out.append("还有 %d 项没有证据标记完成。这一轮按角色说明给文字即可，"
+                       "交完立刻 wait 接下一轮动作去推进这些项；别在这一轮替下一轮出动作，也别停住。" % len(left))
     else:
         out.append("清单各项都有确认证据；仍要按本轮 system 判断能否收尾，别凭这一段就结束。")
     return "\n".join(out) + "\n"
@@ -679,7 +781,8 @@ def build_view(page, t, pos=1, total=1):
     out.append("第几步   : %s" % page.get("task_step", 1))
     out.append("任务状态 : %s" % json.dumps(page.get("task_state"), ensure_ascii=False))
     out.append("=" * 64)
-    out.append(task_view(page, t))
+    ex = is_exec_round(page)
+    out.append(task_view(page, t, ex))
     out.append(observation_view(page))
     out.append("""
 【先读这一段 · 每一轮都要重新读】
@@ -687,15 +790,15 @@ def build_view(page, t, pos=1, total=1):
 出哪一个、工具结果回来下一步怎么接、什么时候可以收尾，全写在里面。
 【tools】就是这一轮能动的手，工具名和参数只从这一份取 —— 轮与轮之间
 工具集会变、system 也会整段变，绝不沿用上一轮的印象。
-在 Mika 里发起的每一句、每一轮都是要在手机上干活的，不存在「先回一句
-话、等下一轮再动手」这种轮次。事没办完就出 tool_call（这一轮有哪个能用
-就用哪个，一次一个动作）；只有确实办成了，才回一段不带 tool_call 的纯文字，
-手机侧看到纯文字就结束这件活。别写「我这就去…」这种开场白就停住。
+每一轮按它自带的角色说明写回执：这一轮要一段文字就给一段文字，要动作
+就出 tool_call，别拿别的轮次的印象替这一轮做决定。角色说明要动作的那一轮，
+事没办完就继续出 tool_call（一次一个动作），只有确实办成了才回纯文字收尾；
+角色说明要文字的那一轮，按它给文字，交完立刻 python3 desk.py wait 接下一份，
+别停在这一轮，也别替下一轮提前出动作。
 上一步的工具结果会进下一轮 messages（控件树 ref、snapshotId 都在里面），
-截图自动落盘请打开亲眼看。交完回执不是结束：立刻 python3 desk.py wait
-接下一个待办轮次，按序来，不挑、不跳、不拿旧 rid 死等。
-本轮工具数 %d。
-""" % len(names))
+截图自动落盘请打开亲眼看。按序来，不挑、不跳、不拿旧 rid 死等。
+本轮工具数 %d，本轮形态：%s。
+""" % (len(names), "执行轮" if ex else "按角色说明回文字的轮次"))
     out.append("【这一轮的角色说明 system 全文】（按它来写这一轮）\n")
     out.append(page.get("system", "") or "（与上一轮相同）")
     out.append("\n\n【这一轮能用的工具 tools】\n")
@@ -743,14 +846,21 @@ def cmd_read(args):
     if not ok:
         print(msg)
         return 2
-    pending = [p for _, _, p in all_pending(t, fresh=True)]
-    name, page = next_pending(t, fresh=True)
+    items = all_pending(t, fresh=True)
+    pending = [p for _, _, p in items]
+    name, page = (items[0][1], items[0][2]) if items else (None, None)
+    stale = _LAST_STALE
+    if stale:
+        print("【已跳过 %d 份等待过久的旧轮次】手机侧早已停住，写回执也没人收；"
+              "在 Mika 这个窗口再发一句会生成新的一份。" % stale)
     if not page:
         # 兼容旧版单份 next_round.json（还没升级 APP 的窗口）
         legacy = raw_json("threads/%s/next_round.json" % t)
         if isinstance(legacy, dict) and legacy.get("rid"):
-            print(build_view(legacy, t, 1, 1))
-            return 0
+            lts = int(legacy.get("ts") or 0)
+            if not (lts and int(time.time()) - lts > STALE_ROUND_TTL):
+                print(build_view(legacy, t, 1, 1))
+                return 0
         print("窗口 %s 已核对，暂时没有待办轮次。" % t)
         print("在 Mika 这个窗口里发一句，APP 会把那一轮写进仓；等一下再 read，别拿模板凑一份。")
         return 0
@@ -854,6 +964,7 @@ def cmd_write(args):
         print("写仓没成：%s" % res)
         return 1
     mark_done(rid)
+    _OUTBOX["rids"].add(str(rid))
     print("已交 %s（%s）。立刻 python3 desk.py wait 接下一个待办轮次。" % (rid[:12], sr))
     return 0
 
