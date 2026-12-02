@@ -851,3 +851,13 @@
 {"ts":1796197803204,"level":"I","tag":"relay","msg":"请求 fd752f203ace4a82mx5tsj7w 已进仓，等回执"}
 {"ts":1796199560134,"level":"I","tag":"relay","msg":"门铃断开 UnknownHostException，退避重连"}
 {"ts":1796200238961,"level":"I","tag":"start","msg":"devlog 启动，每 5 分钟合并上传"}
+{"ts":1796200239906,"level":"I","tag":"relay","msg":"门铃已接上（GitHub 条件请求）"}
+{"ts":1796200248119,"level":"I","tag":"relay","msg":"对话已删，墓碑已写、存活快照已更新：537942f6-4a45-429f-a79a-adef6b1f4f37"}
+{"ts":1796200254396,"level":"I","tag":"relay","msg":"对话已删，墓碑已写、存活快照已更新：8b5ee267-9885-41fd-a292-3fc05cb657b6"}
+{"ts":1796200258907,"level":"I","tag":"relay","msg":"对话已删，墓碑已写、存活快照已更新：f8953da7-0c5c-4f4b-b0cc-69b56b33f703"}
+{"ts":1796200276443,"level":"I","tag":"relay","msg":"切到已有窗口，不在对话中间插卡：bd64247d"}
+{"ts":1796200276457,"level":"I","tag":"relay","msg":"窗口已开，本地入职卡就位：bd64247d-fc37-4f7f-9786-de2ea20d6fef（new=true，仓凭证等真请求再写）"}
+{"ts":1796200318544,"level":"I","tag":"relay","msg":"本轮工具字典 [dispatch_task, add_to_task, answer_task, cancel_task]"}
+{"ts":1796200318544,"level":"I","tag":"relay","msg":"请求 553dbda022fd41efmx5vajwf 写入中（messages=1, tools=4）"}
+{"ts":1796200321250,"level":"I","tag":"relay","msg":"对话快照：1 个"}
+{"ts":1796200322645,"level":"I","tag":"relay","msg":"请求 553dbda022fd41efmx5vajwf 已进仓，等回执"}
