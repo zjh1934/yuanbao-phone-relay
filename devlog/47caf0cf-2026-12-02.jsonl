@@ -807,3 +807,17 @@
 {"ts":1796195471880,"level":"I","tag":"relay","msg":"旁支 side_other\/414e231c39ef4c24mx5segw4 已进仓并回仓"}
 {"ts":1796195473532,"level":"I","tag":"relay","msg":"旁支 side_other\/1d807ed8184a4602mx5segw6 已进仓并回仓"}
 {"ts":1796195474985,"level":"I","tag":"relay","msg":"旁支 outcome_judge\/c36ee3895dc049bamx5segpg 已进仓并回仓"}
+{"ts":1796196482425,"level":"I","tag":"relay","msg":"门铃断开 UnknownHostException，退避重连"}
+{"ts":1796196482424,"level":"I","tag":"relay","msg":"插话轮询 UnknownHostException"}
+{"ts":1796196486466,"level":"I","tag":"relay","msg":"门铃断开 UnknownHostException，退避重连"}
+{"ts":1796196488458,"level":"I","tag":"relay","msg":"插话轮询 UnknownHostException"}
+{"ts":1796196494516,"level":"I","tag":"relay","msg":"插话轮询 UnknownHostException"}
+{"ts":1796196494519,"level":"I","tag":"relay","msg":"门铃断开 UnknownHostException，退避重连"}
+{"ts":1796196500551,"level":"I","tag":"relay","msg":"插话轮询 UnknownHostException"}
+{"ts":1796196506593,"level":"I","tag":"relay","msg":"插话轮询 UnknownHostException"}
+{"ts":1796196510552,"level":"I","tag":"relay","msg":"门铃断开 UnknownHostException，退避重连"}
+{"ts":1796196512632,"level":"I","tag":"relay","msg":"插话轮询 UnknownHostException"}
+{"ts":1796196518665,"level":"I","tag":"relay","msg":"插话轮询 UnknownHostException"}
+{"ts":1796196524707,"level":"I","tag":"relay","msg":"插话轮询 UnknownHostException"}
+{"ts":1796196530741,"level":"I","tag":"relay","msg":"插话轮询 UnknownHostException"}
+{"ts":1796196536756,"level":"I","tag":"relay","msg":"插话轮询 UnknownHostException"}
