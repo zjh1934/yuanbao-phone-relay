@@ -849,3 +849,4 @@
 {"ts":1796197801844,"level":"I","tag":"relay","msg":"对话快照：1 个"}
 {"ts":1796197802549,"level":"I","tag":"relay","msg":"窗口已开，本地入职卡就位：537942f6-4a45-429f-a79a-adef6b1f4f37（new=false request=true，仓凭证等真请求再写）"}
 {"ts":1796197803204,"level":"I","tag":"relay","msg":"请求 fd752f203ace4a82mx5tsj7w 已进仓，等回执"}
+{"ts":1796199560134,"level":"I","tag":"relay","msg":"门铃断开 UnknownHostException，退避重连"}
