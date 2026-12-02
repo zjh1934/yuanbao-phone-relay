@@ -651,3 +651,4 @@
 {"ts":1796183123344,"level":"I","tag":"relay","msg":"旁支 conversation_title\/b57402b189ad4c92mx5l1swn 已进仓并回仓"}
 {"ts":1796183124432,"level":"I","tag":"relay","msg":"窗口已开，凭证+入职卡就位：12914a6e-5328-42f1-8e91-e0d72a091212 \/ 12914a6e（new=true request=false）"}
 {"ts":1796183126248,"level":"I","tag":"relay","msg":"请求 22b4113ef26e4657mx5l1txr 已进仓，等回执"}
+{"ts":1796184035757,"level":"I","tag":"start","msg":"devlog 启动，每 3 分钟追加上传"}
