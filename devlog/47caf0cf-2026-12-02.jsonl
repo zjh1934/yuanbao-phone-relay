@@ -634,3 +634,10 @@
 {"ts":1796182039632,"level":"I","tag":"relay","msg":"插话轮询 UnknownHostException"}
 {"ts":1796182040423,"level":"I","tag":"relay","msg":"门铃断开 IOException，退避重连"}
 {"ts":1796182710746,"level":"I","tag":"start","msg":"devlog 启动，每 3 分钟追加上传"}
+{"ts":1796182711727,"level":"I","tag":"relay","msg":"门铃已接上（GitHub 条件请求）"}
+{"ts":1796182720484,"level":"I","tag":"relay","msg":"对话已删，墓碑已写、存活快照已更新：631627f0-bacc-4e66-9929-39a0bf68329d"}
+{"ts":1796182730028,"level":"I","tag":"relay","msg":"窗口已开，凭证+入职卡就位：5ae9d658-7bc7-4148-816b-29f0a7c28bd5 \/ 5ae9d658（new=true request=false）"}
+{"ts":1796182768684,"level":"I","tag":"relay","msg":"本轮工具字典 [dispatch_task, add_to_task, answer_task, cancel_task]"}
+{"ts":1796182768685,"level":"I","tag":"relay","msg":"请求 a9b56923306f4988mx5kuec9 写入中（messages=1, tools=4）"}
+{"ts":1796182771149,"level":"I","tag":"relay","msg":"对话快照：1 个"}
+{"ts":1796182772168,"level":"I","tag":"relay","msg":"请求 a9b56923306f4988mx5kuec9 已进仓，等回执"}
