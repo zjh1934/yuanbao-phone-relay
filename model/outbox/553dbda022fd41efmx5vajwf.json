@@ -1,0 +1,1 @@
+{"id": "553dbda022fd41efmx5vajwf", "by": "desk", "thread": "bd64247d-fc37-4f7f-9786-de2ea20d6fef", "parts": [{"type": "tool_call", "id": "c1", "name": "dispatch_task", "arguments": "{\"words\":\"去美团给我前三个订单点五星好评写好评\",\"note\":\"用户要对自己美团账号里的前三个订单逐一点五星并填写好评文案；需打开美团订单列表按序操作，提交前按手机端卡片由用户确认。\",\"title\":\"美团前三单五星好评\"}"}], "stop_reason": "ToolUse"}
