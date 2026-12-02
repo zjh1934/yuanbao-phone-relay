@@ -821,3 +821,6 @@
 {"ts":1796196524707,"level":"I","tag":"relay","msg":"插话轮询 UnknownHostException"}
 {"ts":1796196530741,"level":"I","tag":"relay","msg":"插话轮询 UnknownHostException"}
 {"ts":1796196536756,"level":"I","tag":"relay","msg":"插话轮询 UnknownHostException"}
+{"ts":1796196967228,"level":"I","tag":"relay","msg":"本轮工具字典 [dispatch_task, add_to_task, answer_task, cancel_task]"}
+{"ts":1796196967228,"level":"I","tag":"relay","msg":"请求 2cd936f196c942b1mx5taq0b 写入中（messages=4, tools=4）"}
+{"ts":1796196971443,"level":"I","tag":"relay","msg":"请求 2cd936f196c942b1mx5taq0b 已进仓，等回执"}
