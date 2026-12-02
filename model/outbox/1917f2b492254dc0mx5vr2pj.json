@@ -1,0 +1,1 @@
+{"id": "1917f2b492254dc0mx5vr2pj", "by": "desk", "thread": "bd64247d-fc37-4f7f-9786-de2ea20d6fef", "parts": [{"type": "text", "text": "美团已经打开，我先去「我的」里找订单列表。"}, {"type": "tool_call", "id": "c1", "name": "phone_tap", "arguments": "{\"ref\":\"@e69\",\"snapshotId\":\"p1\",\"reason\":\"打开我的，找订单入口\"}"}], "stop_reason": "ToolUse"}
