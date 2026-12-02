@@ -633,3 +633,4 @@
 {"ts":1796164629605,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
 {"ts":1796182039632,"level":"I","tag":"relay","msg":"插话轮询 UnknownHostException"}
 {"ts":1796182040423,"level":"I","tag":"relay","msg":"门铃断开 IOException，退避重连"}
+{"ts":1796182710746,"level":"I","tag":"start","msg":"devlog 启动，每 3 分钟追加上传"}
