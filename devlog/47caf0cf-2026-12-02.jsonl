@@ -631,3 +631,5 @@
 {"ts":1796164219415,"level":"I","tag":"relay","msg":"请求 ca9a8b84950e440dmx59sokk 已进仓，等回执"}
 {"ts":1796164242276,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
 {"ts":1796164629605,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
+{"ts":1796182039632,"level":"I","tag":"relay","msg":"插话轮询 UnknownHostException"}
+{"ts":1796182040423,"level":"I","tag":"relay","msg":"门铃断开 IOException，退避重连"}
