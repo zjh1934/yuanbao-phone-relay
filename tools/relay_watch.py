@@ -899,22 +899,18 @@ def last_tool_brief(q):
 
 
 def _page(rid, q, system, tools, msgs, step, pending, claimed_by):
-    """给打工对话的这一轮：Mika 自带 system 原文 + 当轮 tools + 对话 + 用户原话 + 纯文件形状。
+    """legacy next_round 兜底页：只放 Mika 原始输入 + 定位，不塞第二套内容。
 
-    不再塞身份句、规约、话术例子、工程笔记 —— 那些会和 Mika 自带 system 打架。
+    v0.18：output_shape / task_state / 形态提示 / 话术例子一律不进这一页。
+    Mika 自带的 system 是唯一规矩来源，中转层只搬运。desk.py 只在 rounds/
+    全空时才读它，内容必须和 APP 写的 rounds 页一样干净。
     """
     return {
         'rid': rid, 'thread': safe_thread(q.get('thread')),
-        'ts': int(time.time()), 'task_step': step, 'pending_count': pending,
-        'claimed': bool(claimed_by), 'claimed_by': claimed_by,
-        'system': system,             # ← Mika 自己拼的原文，唯一规矩来源
+        'ts': int(time.time()),
+        'system': system,
         'tools': tools,
         'messages': msgs,
-        'user': clean_words(user_text(q)),
-        'output_shape': OUTPUT_SHAPE,
-        'task_state': task_state_of(safe_thread(q.get('thread'))) or {'status': 'working', 'step': step},
-        'is_followup': step > 1,
-        'last_tool': last_tool_brief(q),
     }
 
 
@@ -1078,7 +1074,6 @@ def publish_next_round():
                                   'screenshot_id': p.get('screenshot_id')})
             msgs.append({'role': m.get('role'), 'parts': parts})
         page = _page(rid, q, system, tools, msgs, step, 0, by)
-        page['superseded_count'] = len(cands) - 1
         put_if_changed('%s/%s/next_round.json' % (THREADS, tid),
                        json.dumps(page, ensure_ascii=False, indent=2),
                        'desk: %s 下一轮 %s' % (tid[:16], rid[:12]))
