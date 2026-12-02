@@ -1,0 +1,6 @@
+{
+  "app_wait_ms": 1200000,
+  "stale_ms": 1200000,
+  "desk_wait_minutes": 120,
+  "note": "两端超时读这一份；读不到时 desk.py 与 APP 都回落到同一个 20 分钟默认值"
+}
