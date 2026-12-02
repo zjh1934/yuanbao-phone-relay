@@ -21,7 +21,7 @@
   python3 desk.py init '<TOKEN>' <TID>   # 只跑一次，凭据落本地
   python3 desk.py join <TID>            # 认领这个窗口
   python3 desk.py read                  # 读最早一个待办轮次（匿名读内容）
-  python3 desk.py wait                  # 交完回执自动等下一个待办轮次
+  python3 desk.py wait                  # 交完回执立刻接同一窗口别的待办轮次
   python3 desk.py write '<JSON>'        # 交这一轮的回执
   python3 desk.py check '<JSON>'        # 只校验格式
   python3 desk.py schema <工具名>       # 查这一轮某个工具的参数
@@ -48,7 +48,8 @@ DONE_FILE = ".yuanbao_done"      # 本地记已交回执的 rid，不等 CDN 刷
 ETAG_FILE = ".yuanbao_etag"      # 目录清单的 ETag：304 不计费，省 PAT
 ROUNDS_CACHE = ".yuanbao_rounds" # 304 时复用的轮次文件名列表
 INBOX_CACHE = ".yuanbao_inbox"   # 从 model/inbox 兜底捞到的轮次（rid -> ts）
-TASK_FILE = ".yuanbao_task"      # 跨轮存活的待办清单（criteria + 已确认）
+TASK_FILE = ".yuanbao_task"      # 跨轮参考清单（criteria + 已确认）
+LAST_FILE = ".yuanbao_last"      # 刚交掉回执的 rid：wait 只跳过它，不再跳过当前待办
 # Mika 派完任务后会自己开一轮「只说话」的确认轮：tools 只有这四个。
 # 这一轮按它自带的 system 只该回一段文字；真正点屏幕的轮次 tools 远不止这四个。
 # 用它区分本轮形态，不靠上游文案硬编码，也不另写一套规矩。
@@ -102,6 +103,23 @@ def mark_done(rid):
         pass
 
 
+def load_last():
+    """刚刚交掉回执的那一轮 rid。wait 只跳过它，不跳过别的待办。"""
+    try:
+        return str(json.load(open(LAST_FILE, encoding="utf-8")).get("rid") or "")
+    except Exception:
+        return ""
+
+
+def mark_last(rid):
+    try:
+        with open(LAST_FILE, "w", encoding="utf-8") as f:
+            json.dump({"rid": str(rid)}, f)
+        os.chmod(LAST_FILE, 0o600)
+    except Exception:
+        pass
+
+
 def load_etag():
     try:
         return json.load(open(ETAG_FILE, encoding="utf-8"))
@@ -146,17 +164,31 @@ def alive_snapshot():
 
 
 def window_check(t, code=None, quiet=False):
-    """返回 (ok, 提示)。join/read 都先过这一关。"""
+    """返回 (ok, 提示)。join/read 都先过这一关。
+
+    窗口凭证由 APP 在「这个 tid 真的发出过 complete()」时才写 —— dispatch_task
+    的 task_id 也会走 newConversation，但它永远发不出请求。所以新建窗口后、
+    第一句话之前仓里可能还没有 window.json：只要这个编号没被删、也不是
+    「活着的是别的窗口」，就先记下，不硬拒；read 会明说去发一句。
+    """
     w = window_info(t)
     if w is None:
+        if is_gone(t):
+            return False, ("这个窗口已被删掉，仓里关于它的记录会清干净。"
+                           "去 Mika 新窗口复制气泡里那张新卡，用新编号重新 join。")
         alive = alive_snapshot()
-        hint = ""
-        if alive:
+        if alive and t not in alive:
             hint = "仓里现在活着的窗口：" + ", ".join(
                 "%s（短码 %s）" % (a, a[:8]) for a in alive[:5])
-        return False, ("卡上的窗口 %s 在仓里不存在（多半是已被删，或这张卡来自旧窗口）。"
-                       "去 Mika 当前窗口复制气泡里那张新卡，用上面的编号重新 join。" % t
-                       + (" " + hint if hint else ""))
+            return False, ("卡上的编号 %s 不在存活快照里，多半来自已删或旧窗口。"
+                           "去 Mika 当前窗口复制那张新卡。" % t + " " + hint)
+        if code and code != t[:8]:
+            return False, ("短码对不上：卡上是 %s，编号前八位是 %s。"
+                           "别用旧卡，去 Mika 当前窗口复制那张。" % (code, t[:8]))
+        if not quiet:
+            return True, ("窗口 %s 已记下；仓里的凭证还没建。"
+                          "在 Mika 这个窗口发一句话，APP 会补写，read 就能看到轮次。" % t)
+        return True, ""
     if code and w.get("code") != code:
         return False, ("短码对不上：卡上是 %s，仓里这个窗口是 %s。"
                        "别用旧卡，去 Mika 当前窗口复制那张。" % (code, w.get("code")))
@@ -554,7 +586,8 @@ def cmd_join(args):
 def cmd_release(args):
     import shutil
     shutil.rmtree(PAGES_CACHE, ignore_errors=True)
-    for p in (AUTH_FILE, DONE_FILE, ETAG_FILE, ROUNDS_CACHE, INBOX_CACHE, TASK_FILE):
+    for p in (AUTH_FILE, DONE_FILE, ETAG_FILE, ROUNDS_CACHE, INBOX_CACHE,
+              TASK_FILE, LAST_FILE):
         if os.path.exists(p):
             os.remove(p)
     print("已退出这个窗口。")
@@ -635,24 +668,20 @@ def extract_progress(page):
 
 
 def task_view(page, t, is_exec=True):
-    """合并本地清单与仓里清单（换新打工对话也能接上），返回展示文本。"""
+    """只作参考：把本轮 messages 里的进度块与本地缓存拼成一份清单。
+
+    Mika 自己的清单由上游 TaskProgressTracker 管：进度块必须写在「执行轮」
+    的回执文本里，AgentLoop 的 CompletionPlanBlock 才会取走、剥离、建出
+    界面上那张 0/N 卡；下一轮用 runtime_state 的 "Pending goal IDs" 提醒。
+    这里不再往仓里写平行的 task.json —— 那份上游根本不认，写再多也关不掉
+    卡片，还白烧配额。
+    """
     local = {}
     try:
         local = json.load(open(TASK_FILE, encoding="utf-8"))
     except Exception:
         pass
-    tpath = "threads/%s/task.json" % t
-    remote = None
-    if token():
-        c, d, _ = api_call(tpath)
-        if c == 200 and isinstance(d, dict) and d.get("content"):
-            try:
-                remote = json.loads(base64.b64decode(d["content"]).decode("utf-8", "replace"))
-            except Exception:
-                pass
-    if remote is None:
-        remote = raw_json(tpath)
-    base = local.get("criteria") or (remote or {}).get("criteria") or []
+    base = local.get("criteria") or []
     cur = extract_progress(page)
     merged = {}
     for c in base + cur:
@@ -663,39 +692,34 @@ def task_view(page, t, is_exec=True):
         merged[k] = {"id": k, "text": c.get("text") or prev["text"],
                      "done": bool(prev.get("done") or c.get("done"))}
     rows = [merged[k] for k in sorted(merged)]
-    st = {"criteria": rows, "ts": int(time.time())}
     try:
-        json.dump(st, open(TASK_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+        json.dump({"criteria": rows, "ts": int(time.time())},
+                  open(TASK_FILE, "w", encoding="utf-8"), ensure_ascii=False)
     except Exception:
         pass
-    # 仓里也留一份，新对话 join 后 read 能接上。内容没变就不 PUT：
-    # 每轮 read 都写一次是纯浪费配额，清单本来就没动。
-    if token():
-        path = tpath
-        c, d, _ = api_call(path)
-        sha = d.get("sha") if isinstance(d, dict) else None
-        old_st = remote if isinstance(remote, dict) else {}
-        if old_st.get("criteria") != rows:
-            body = {"message": "task progress", "branch": BRANCH,
-                    "content": base64.b64encode(
-                        json.dumps(st, ensure_ascii=False).encode()).decode()}
-            if sha:
-                body["sha"] = sha
-            api_call(path, "PUT", body)
     if not rows:
-        return "【这件活的目标清单】本轮还没给 criteria —— 第一次出 tool_call 时按 system 要求列出可观察结果。\n"
+        if is_exec:
+            return ('【目标清单 · 参考】这一轮还没有 criteria。按 system 要求，'
+                    '在第一个 tool_call 的同一份回执文本里写 '
+                    '<task_progress>{"criteria":["结果一","结果二"]}</task_progress>，'
+                    'Mika 的任务卡才会建起来。\n')
+        return ('【目标清单 · 参考】这一轮按角色说明给文字即可；'
+                '清单由执行轮第一份带 tool_call 的回执建立，别在这一轮写。\n')
     left = [c for c in rows if not c["done"]]
-    out = ["【这件活的目标清单 · 跨轮保留】"]
+    out = ["【目标清单 · 参考，以本轮 system 与 runtime_state 的 Pending goal IDs 为准】"]
     for c in rows:
         out.append("  %s %d. %s" % ("✓" if c["done"] else "□", c["id"], c["text"]))
     if left:
         if is_exec:
-            out.append("还有 %d 项没有证据标记完成：事没办完，别回不带 tool_call 的纯文字收尾。" % len(left))
+            out.append('还有 %d 项没有证据标记完成：继续出 tool_call；看到结果就在同一份'
+                       '回执文本里写 '
+                       '<task_progress>{"confirmed":[{"id":N,"evidence":"……"}]}</task_progress>'
+                       ' 划掉它。' % len(left))
         else:
-            out.append("还有 %d 项没有证据标记完成。这一轮按角色说明给文字即可，"
-                       "交完立刻 wait 接下一轮动作去推进这些项；别在这一轮替下一轮出动作，也别停住。" % len(left))
+            out.append("还有 %d 项没有证据标记完成。这一轮按角色说明给文字，"
+                       "交完立刻 wait 接执行轮去推进。" % len(left))
     else:
-        out.append("清单各项都有确认证据；仍要按本轮 system 判断能否收尾，别凭这一段就结束。")
+        out.append("清单各项都有确认证据；仍要按本轮 system 判断能否收尾。")
     return "\n".join(out) + "\n"
 
 
@@ -784,6 +808,21 @@ def build_view(page, t, pos=1, total=1):
     ex = is_exec_round(page)
     out.append(task_view(page, t, ex))
     out.append(observation_view(page))
+    if ex:
+        progress_hint = (
+            '\n【进度块只写在执行轮】这一轮是真正去点屏幕的那一轮。第一次出 '
+            'tool_call 时，把 <task_progress>{"criteria":["可观察结果一",'
+            '"可观察结果二"]}</task_progress> 放在同一份回执的 text 里，'
+            'Mika 的 AgentLoop 会取走它、界面上的任务卡才会建起来。之后每看到'
+            '一项结果，写 <task_progress>{"confirmed":[{"id":N,'
+            '"evidence":"……"}]}</task_progress> 划掉它。'
+            '别把进度块写在只有派活四件套的那一轮：那一轮 system 没有这条约定、'
+            '也不走 AgentLoop，写进去只会原样显示成一段 JSON 气泡。\n')
+    else:
+        progress_hint = (
+            '\n【这一轮别写进度块】按角色说明给文字就行。<task_progress> 只在'
+            '真正去点屏幕的执行轮第一份带 tool_call 的回执里写；写在这一轮'
+            '没人解析，会原样显示成 JSON 气泡。交完立刻 wait 接下一份。\n')
     out.append("""
 【先读这一段 · 每一轮都要重新读】
 下面【system 全文】就是 Mika 给这一轮的全部规矩：要不要出 tool_call、
@@ -798,7 +837,8 @@ def build_view(page, t, pos=1, total=1):
 上一步的工具结果会进下一轮 messages（控件树 ref、snapshotId 都在里面），
 截图自动落盘请打开亲眼看。按序来，不挑、不跳、不拿旧 rid 死等。
 本轮工具数 %d，本轮形态：%s。
-""" % (len(names), "执行轮" if ex else "按角色说明回文字的轮次"))
+%s
+""" % (len(names), "执行轮" if ex else "按角色说明回文字的轮次", progress_hint))
     out.append("【这一轮的角色说明 system 全文】（按它来写这一轮）\n")
     out.append(page.get("system", "") or "（与上一轮相同）")
     out.append("\n\n【这一轮能用的工具 tools】\n")
@@ -964,17 +1004,20 @@ def cmd_write(args):
         print("写仓没成：%s" % res)
         return 1
     mark_done(rid)
+    mark_last(rid)
     _OUTBOX["rids"].add(str(rid))
     print("已交 %s（%s）。立刻 python3 desk.py wait 接下一个待办轮次。" % (rid[:12], sr))
     return 0
 
 
 def cmd_wait(args):
-    """交完回执后在岗等下一个待办轮次。
+    """交完回执后在岗等这个窗口别的待办轮次。
 
-    实测单步回执要 2~6 分钟，旧版 5 分钟就退出还把「预算用完」说成「没轮次」，
-    被当成任务完成。这里改成 60 秒心跳、默认在岗 120 分钟，且退出语明确
-    区分「等待预算用完」和「任务完成」——绝不诱导回 EndTurn。
+    13:10 那次实测：执行轮 13:10:50 就进仓，确认轮回执 13:13:37 才交。
+    旧版把 current_page() 的 rid 当成「刚交完的」，交完确认轮后当前待办
+    正好是执行轮，于是它被设成 skip_rid 又跳过 —— 死等一份不会来的轮次，
+    手机一步没动。这里只跳过 .yuanbao_last 里真正刚交掉的那一份，并且
+    进循环前先立刻查一次：别的待办早就在仓里就马上摊开，不等 60 秒。
     """
     t = tid()
     if not t:
@@ -985,25 +1028,34 @@ def cmd_wait(args):
     except Exception:
         minutes = 120
     minutes = max(1, min(minutes, 480))
-    _, first, _ = current_page()
-    rid0 = (first or {}).get("rid")
-    print("当前轮次 %s，在岗等下一个待办轮次（%d 分钟，每 60 秒一次心跳）…"
-          % (str(rid0)[:20], minutes))
+    last = load_last()
+    print("刚交掉 %s，在岗等这个窗口别的待办轮次（%d 分钟，每 60 秒一次心跳）…"
+          % (last[:20] or "（无记录）", minutes))
+
+    def find():
+        return next_pending(t, skip_rid=last or None, fresh=True)
+
+    # 别干等第一个 60 秒：Mika 的几轮常常同时进仓，交完一份时下一份早就在了。
+    name, page = find()
+    if page:
+        print("\n下一份待办轮次已在仓里：")
+        print(build_view(page, t, 1, 1))
+        return 0
     for i in range(minutes):
         time.sleep(60)
         if is_gone(t):
-            print("这个窗口已被删掉。不是任务完成，别回 EndTurn；去 Mika 新窗口复制新卡。")
+            print("这个窗口已被删掉。不是任务完成；去 Mika 新窗口复制新卡。")
             return 2
-        name, page = next_pending(t, skip_rid=rid0)
+        name, page = find()
         if page:
             print("\n新待办轮次到了：")
             print(build_view(page, t, 1, 1))
             return 0
         if i % 5 == 4:
-            print("  …还在岗（%d 分钟）。这是等待，不是完成；别回不带 tool_call 的纯文字。"
+            print("  …还在岗（%d 分钟）。这是等待，不是完成；别因此回一段收尾文字。"
                   % (i + 1))
     print("【等待预算用完，不是任务完成】这件活没结束，也不是没轮次。"
-          "不要回 EndTurn，重新 python3 desk.py wait 接着在岗。")
+          "重新 python3 desk.py wait 接着在岗。")
     return 0
 
 
