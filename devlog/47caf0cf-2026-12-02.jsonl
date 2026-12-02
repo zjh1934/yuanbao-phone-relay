@@ -690,3 +690,11 @@
 {"ts":1796190953811,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
 {"ts":1796191175609,"level":"I","tag":"relay","msg":"请求 a786dbb2f05041c3mx5plmpo 收到回执（parts=1）"}
 {"ts":1796192798930,"level":"I","tag":"start","msg":"devlog 启动，每 3 分钟追加上传"}
+{"ts":1796192800675,"level":"I","tag":"relay","msg":"门铃已接上（GitHub 条件请求）"}
+{"ts":1796192810021,"level":"I","tag":"relay","msg":"对话已删，墓碑已写、存活快照已更新：d63c6a3d-a972-4c06-9b29-88ca04d1323b"}
+{"ts":1796192810043,"level":"I","tag":"relay","msg":"窗口已开，本地入职卡就位：537942f6-4a45-429f-a79a-adef6b1f4f37（new=true request=false，仓凭证等真请求再写）"}
+{"ts":1796192882704,"level":"I","tag":"relay","msg":"本轮工具字典 [dispatch_task, add_to_task, answer_task, cancel_task]"}
+{"ts":1796192882704,"level":"I","tag":"relay","msg":"请求 5aeb2ebefc7c4ea7mx5qv6d6 写入中（messages=1, tools=4）"}
+{"ts":1796192885315,"level":"I","tag":"relay","msg":"对话快照：1 个"}
+{"ts":1796192886408,"level":"I","tag":"relay","msg":"请求 5aeb2ebefc7c4ea7mx5qv6d6 已进仓，等回执"}
+{"ts":1796192966849,"level":"I","tag":"relay","msg":"门铃响了一声，立刻拉仓"}
