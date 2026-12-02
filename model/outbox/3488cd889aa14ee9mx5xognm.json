@@ -1,0 +1,1 @@
+{"id": "3488cd889aa14ee9mx5xognm", "by": "desk", "thread": "b4ed39ef-2f1a-442b-8c29-d8e5aaf2762c", "parts": [{"type": "text", "text": "好，我来给微信文件助手发个 OK。"}, {"type": "tool_call", "id": "c1", "name": "dispatch_task", "arguments": "{\"words\":\"给微信文件助手发一个OK\",\"title\":\"给文件助手发OK\",\"note\":\"用户要让微信文件传输助手收到一条 OK 消息\"}"}], "stop_reason": "ToolUse"}
