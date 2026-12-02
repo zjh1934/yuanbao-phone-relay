@@ -49,11 +49,16 @@ ETAG_FILE = ".yuanbao_etag"      # 目录清单的 ETag：304 不计费，省 PA
 ROUNDS_CACHE = ".yuanbao_rounds" # 304 时复用的轮次文件名列表
 INBOX_CACHE = ".yuanbao_inbox"   # 从 model/inbox 兜底捞到的轮次（rid -> ts）
 TASK_FILE = ".yuanbao_task"      # 跨轮参考清单（criteria + 已确认）
-LAST_FILE = ".yuanbao_last"      # 刚交掉回执的 rid：wait 只跳过它，不再跳过当前待办
-# APP 等回执上限 20 分钟；超过 25 分钟仍无回执的轮次，手机侧早已 conclude，
-# 写回执也没人收。跳过它，别让队列永远卡在一个死轮次上（文件仍保留）。
-STALE_ROUND_TTL = 25 * 60
+LAST_FILE = ".yuanbao_last"       # 刚交掉回执的 rid：wait 只跳过它，不再跳过当前待办
+OUTBOX_Q_FILE = ".yuanbao_outbox_q"  # 回执 PUT 失败时落盘，wait 每心跳冲账
+# 两端超时以仓里 work/ttl.json 为单一真值。读不到时用同一个默认值：
+# 以前 APP 20 分钟、desk 25 分钟，同一轮两端各自放弃，用户重说就重复执行。
+DEFAULT_TTL_MS = 20 * 60 * 1000
+STALE_ROUND_TTL = DEFAULT_TTL_MS // 1000
 _LAST_STALE = 0
+_STALE_RIDS = []
+_TTL_CACHE = {"ts": 0.0, "app_wait_ms": DEFAULT_TTL_MS,
+              "stale_ms": DEFAULT_TTL_MS, "desk_wait_minutes": 120}
 FRAMES = "frames"
 UA = {"User-Agent": "yuanbao-desk/1.0"}
 
@@ -435,8 +440,10 @@ def all_pending(t, fresh=False):
     rounds/ 是主路径；model/inbox 是兜底 —— APP 万一漏写一轮，这一轮也不会丢。
     """
     global _LAST_STALE
+    ttl_config()
     items = {}
     _LAST_STALE = 0
+    _STALE_RIDS.clear()
     for name in list_rounds(t, fresh=fresh):
         m = re.match(r"^\d+-(.+)\.json$", name)
         rid = m.group(1) if m else name[:-5]
@@ -446,6 +453,7 @@ def all_pending(t, fresh=False):
         ts = int(page.get("ts") or 0)
         if ts and int(time.time()) - ts > STALE_ROUND_TTL and not has_reply(page["rid"]):
             _LAST_STALE += 1
+            _STALE_RIDS.append(page["rid"])
             continue        # 手机侧已超时停住，别占着队列头
         if not has_reply(page["rid"]):
             items[page["rid"]] = (page.get("seq") or page.get("ts") or 0,
@@ -534,6 +542,92 @@ def put_new(path, content, msg):
             continue
         return "error:%s" % c2
     return "error:retry"
+
+
+def ttl_config():
+    """两端超时读同一份 work/ttl.json；读不到就用两端一致的默认值。
+
+    匿名 raw 读、五分钟缓存一次，失败不抛异常。stale 阈值随配置走，
+    APP 的等待上限也读同一份，避免双端各自放弃。
+    """
+    global STALE_ROUND_TTL
+    if time.time() - _TTL_CACHE["ts"] < 300:
+        return _TTL_CACHE
+    try:
+        txt = raw_get("work/ttl.json")
+        d = json.loads(txt) if txt else None
+        if isinstance(d, dict):
+            for k in ("app_wait_ms", "stale_ms", "desk_wait_minutes"):
+                if k in d:
+                    _TTL_CACHE[k] = int(d[k])
+    except Exception:
+        pass
+    _TTL_CACHE["ts"] = time.time()
+    STALE_ROUND_TTL = _TTL_CACHE["stale_ms"] // 1000
+    return _TTL_CACHE
+
+
+def flush_outbox_q():
+    """把上次 PUT 没交出去的回执补交，成功一条删一条。
+
+    回执只在内存里时，进程一退出就失忆，手机永远不动。写盘后 wait
+    每个心跳都冲一次账；put_new 只新建，重复冲不会覆盖已有回执。
+    """
+    if not token():
+        return 0
+    try:
+        rows = [json.loads(l) for l in open(OUTBOX_Q_FILE, encoding="utf-8") if l.strip()]
+    except Exception:
+        return 0
+    if not rows:
+        return 0
+    left, sent = [], 0
+    for row in rows:
+        rid = str(row.get("rid") or "")
+        body = row.get("body")
+        if not rid or not body:
+            continue
+        res = put_new("model/outbox/%s.json" % rid, body,
+                      "desk: 冲账回执 %s" % rid[:12])
+        if res in ("created", "skip"):
+            sent += 1
+            mark_done(rid)
+            _OUTBOX["rids"].add(rid)
+        else:
+            left.append(row)
+    try:
+        with open(OUTBOX_Q_FILE, "w", encoding="utf-8") as f:
+            for row in left:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        os.chmod(OUTBOX_Q_FILE, 0o600)
+    except Exception:
+        pass
+    if sent:
+        print("[queue] 补交 %d 份回执" % sent)
+    return sent
+
+
+def enqueue_reply(rid, body):
+    """回执 PUT 失败时落盘，别让它只活在内存里。"""
+    try:
+        with open(OUTBOX_Q_FILE, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"rid": str(rid), "body": body},
+                               ensure_ascii=False) + "\n")
+        os.chmod(OUTBOX_Q_FILE, 0o600)
+    except Exception:
+        pass
+
+
+def write_stale_markers(t, rids):
+    """被跳过的旧轮次留墓碑，不再静默消失。只新建，重复写会被 put_new 跳过。"""
+    if not token() or not rids:
+        return
+    for rid in rids[:12]:
+        body = json.dumps({"rid": rid, "thread": t, "ts": int(time.time()),
+                           "reason": "no_reply_within_ttl"}, ensure_ascii=False)
+        res = put_new("work/stale/%s.json" % rid, body, "desk: stale %s" % rid[:12])
+        if res.startswith("error"):
+            return
 
 
 # ---------------------------------------------------------------- 命令
@@ -635,7 +729,7 @@ def build_view(page, t, pos=1, total=1):
     out = []
     out.append("=" * 64)
     out.append("窗口 tid : %s" % t)
-    out.append("本轮 rid : %s   （待办 %d/%d）" % (page.get("rid", ""), pos, total))
+    out.append("本轮 rid : %s   （队列位置 %d/%d）" % (page.get("rid", ""), pos, total))
     out.append("=" * 64)
     out.append("【这一轮的角色说明 · system 全文】\n")
     out.append(page.get("system", "") or "（这一轮没给 system）")
@@ -653,10 +747,9 @@ def build_view(page, t, pos=1, total=1):
                 try:
                     with open(fn, "wb") as f:
                         f.write(base64.b64decode(p["base64"]))
-                    role = ("本轮最新帧" if i == page.get("frame_index") else "旧帧")
                     parts.append({"type": "image", "file": fn,
                                   "w": p.get("w"), "h": p.get("h"),
-                                  "screenshot_id": sid, "frame_role": role})
+                                  "screenshot_id": sid})
                 except Exception:
                     parts.append({"type": "image", "note": "落盘失败"})
             else:
@@ -664,11 +757,9 @@ def build_view(page, t, pos=1, total=1):
         out.append(json.dumps({"role": m.get("role"), "parts": parts},
                              ensure_ascii=False))
     out.append("\n【回执 · 一段 JSON，rid 由 write 自己带上】\n"
-               '{"parts":[{"type":"text","text":"……"}],"stop_reason":"EndTurn"}\n'
-               '{"parts":[{"type":"tool_call","id":"c1","name":"工具名",'
+               '{"parts":[{"type":"text","text":"..."}],"stop_reason":"EndTurn"}\n'
+               '{"parts":[{"type":"tool_call","id":"c1","name":"...",'
                '"arguments":"{}"}],"stop_reason":"ToolUse"}')
-    out.append("\n按这一轮自带的角色说明和工具自己决定回什么；工具名只从这一份 tools 取。"
-               "交完用 python3 desk.py write，再用 python3 desk.py wait 接下一份。")
     out.append("\n" + "=" * 64)
     return "\n".join(out)
 
@@ -690,8 +781,8 @@ def cmd_read(args):
     name, page = (items[0][1], items[0][2]) if items else (None, None)
     stale = _LAST_STALE
     if stale:
-        print("【已跳过 %d 份等待过久的旧轮次】手机侧早已停住，写回执也没人收；"
-              "在 Mika 这个窗口再发一句会生成新的一份。" % stale)
+        write_stale_markers(t, _STALE_RIDS)
+        print("[stale] 跳过 %d 份超过 ttl 未回执的轮次，墓碑在 work/stale/" % stale)
     if not page:
         # 兼容旧版单份 next_round.json（还没升级 APP 的窗口）
         legacy = raw_json("threads/%s/next_round.json" % t)
@@ -700,8 +791,8 @@ def cmd_read(args):
             if not (lts and int(time.time()) - lts > STALE_ROUND_TTL):
                 print(build_view(legacy, t, 1, 1))
                 return 0
-        print("窗口 %s 已核对，暂时没有待办轮次。" % t)
-        print("在 Mika 这个窗口里发一句，APP 会把那一轮写进仓；等一下再 read。")
+        # 队列状态用机器记号，不翻译成人话结论：空队列不等于这件活办完了。
+        print("[idle] queue_empty tid=%s stale=%d" % (t[:8], stale))
         return 0
     try:
         pos = [p.get("rid") for p in pending].index(page.get("rid")) + 1
@@ -788,13 +879,16 @@ def cmd_write(args):
     body = json.dumps({"id": rid, "by": "desk", "thread": t,
                        "parts": o["parts"], "stop_reason": sr},
                       ensure_ascii=False)
+    flush_outbox_q()
     res = put_new("model/outbox/%s.json" % rid, body, "desk: 回执 %s" % rid[:12])
     if res == "skip":
         print("这一轮已经有回执了，跳过重复提交。")
         return 0
     if res != "created":
-        print("写仓没成：%s" % res)
-        return 1
+        enqueue_reply(rid, body)
+        print("[queue] 本份回执没交出去（%s），已存本地冲账队列；"
+              "wait 每个心跳会自动补交。" % res)
+        return 0
     mark_done(rid)
     mark_last(rid)
     _OUTBOX["rids"].add(str(rid))
@@ -816,13 +910,13 @@ def cmd_wait(args):
         print("还没认领窗口。")
         return 1
     try:
-        minutes = int(args[0]) if args else 120
+        minutes = int(args[0]) if args else ttl_config()["desk_wait_minutes"]
     except Exception:
-        minutes = 120
+        minutes = ttl_config()["desk_wait_minutes"]
     minutes = max(1, min(minutes, 480))
     last = load_last()
-    print("刚交掉 %s，在岗等这个窗口别的待办轮次（%d 分钟，每 60 秒一次心跳）…"
-          % (last[:20] or "（无记录）", minutes))
+    print("[wait] last=%s budget=%dmin tick=60s" % (last[:20] or "-", minutes))
+    flush_outbox_q()
 
     def find():
         return next_pending(t, skip_rid=last or None, fresh=True)
@@ -830,7 +924,7 @@ def cmd_wait(args):
     # 别干等第一个 60 秒：Mika 的几轮常常同时进仓，交完一份时下一份早就在了。
     name, page = find()
     if page:
-        print("\n下一份待办轮次已在仓里：")
+        print("[round]")
         print(build_view(page, t, 1, 1))
         return 0
     for i in range(minutes):
@@ -838,14 +932,16 @@ def cmd_wait(args):
         if is_gone(t):
             print("这个窗口已被删掉。不是任务完成；去 Mika 新窗口复制新卡。")
             return 2
+        flush_outbox_q()
         name, page = find()
         if page:
-            print("\n新待办轮次到了：")
+            print("[round]")
             print(build_view(page, t, 1, 1))
             return 0
         if i % 5 == 4:
-            print("  …还在岗（%d 分钟）。" % (i + 1))
-    print("等待结束，这段时间里没有新的待办轮次。重新 python3 desk.py wait 接着在岗。")
+            print("[wait] %dmin" % (i + 1))
+    # 只给不可解释的机器记号：别把「队列空」写成人话结论，那会被读成活干完了。
+    print("[idle] wait_budget_exhausted")
     return 0
 
 
