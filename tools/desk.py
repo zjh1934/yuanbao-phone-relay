@@ -51,6 +51,9 @@ INBOX_CACHE = ".yuanbao_inbox"   # 从 model/inbox 兜底捞到的轮次（rid -
 TASK_FILE = ".yuanbao_task"      # 跨轮参考清单（criteria + 已确认）
 LAST_FILE = ".yuanbao_last"       # 刚交掉回执的 rid：wait 只跳过它，不再跳过当前待办
 OUTBOX_Q_FILE = ".yuanbao_outbox_q"  # 回执 PUT 失败时落盘，wait 每心跳冲账
+STOP_SEEN_FILE = ".yuanbao_stop_seen"  # 最近一次已经告知过的停止事件 ts
+_STOP_CACHE = {"ts": 0.0, "data": None}
+_LAST_STOPPED = 0
 # 两端超时以仓里 work/ttl.json 为单一真值。读不到时用同一个默认值：
 # 以前 APP 20 分钟、desk 25 分钟，同一轮两端各自放弃，用户重说就重复执行。
 DEFAULT_TTL_MS = 20 * 60 * 1000
@@ -438,11 +441,13 @@ def all_pending(t, fresh=False):
     """合并两处来源，按 (seq, rid) 升序去重。
 
     rounds/ 是主路径；model/inbox 是兜底 —— APP 万一漏写一轮，这一轮也不会丢。
+    用户手动停止前挂起的轮次在这里直接跳过：不交回执、不当完成、不占队列头。
     """
-    global _LAST_STALE
+    global _LAST_STALE, _LAST_STOPPED
     ttl_config()
     items = {}
     _LAST_STALE = 0
+    _LAST_STOPPED = 0
     _STALE_RIDS.clear()
     for name in list_rounds(t, fresh=fresh):
         m = re.match(r"^\d+-(.+)\.json$", name)
@@ -451,6 +456,9 @@ def all_pending(t, fresh=False):
         if not isinstance(page, dict) or not page.get("rid"):
             continue
         ts = int(page.get("ts") or 0)
+        if is_stopped(t, page["rid"], ts):
+            _LAST_STOPPED += 1
+            continue        # 用户已手动停止，手机侧不会再收这份回执
         if ts and int(time.time()) - ts > STALE_ROUND_TTL and not has_reply(page["rid"]):
             _LAST_STALE += 1
             _STALE_RIDS.append(page["rid"])
@@ -463,9 +471,13 @@ def all_pending(t, fresh=False):
     if not items:
         try:
             for rid, page in inbox_pages(t):
-                if rid not in items and not has_reply(rid):
-                    items[rid] = (page.get("seq") or page.get("ts") or 0,
-                                  "inbox:%s" % rid, page)
+                if rid in items or has_reply(rid):
+                    continue
+                if is_stopped(t, rid, page.get("ts") or 0):
+                    _LAST_STOPPED += 1
+                    continue
+                items[rid] = (page.get("seq") or page.get("ts") or 0,
+                              "inbox:%s" % rid, page)
         except Exception:
             pass
     return [v for _, v in sorted(items.items(), key=lambda kv: (kv[1][0], kv[0]))]
@@ -565,6 +577,72 @@ def ttl_config():
     _TTL_CACHE["ts"] = time.time()
     STALE_ROUND_TTL = _TTL_CACHE["stale_ms"] // 1000
     return _TTL_CACHE
+
+
+# ---------------------------------------------------------------- 用户停止事件
+def stop_state(t):
+    """APP 在用户手动停止任务时写的传输层取消信号。匿名 raw 读，60 秒缓存。
+
+    work/stop/<tid>.json 带 ts、reason=user_cancelled、rids。上游点停止是
+    直接 cancel 协程，AgentLoop 那次 complete() 没有任何回执；不写这一份，
+    打工对话会把已停的轮次一直挂着，还可能迟交一份没人收的回执。
+    它只说明「这些轮次停了」，不是给模型的第二套规矩。
+    """
+    now = time.time()
+    if now - _STOP_CACHE["ts"] < 60 and _STOP_CACHE["data"] is not None:
+        return _STOP_CACHE["data"]
+    d = raw_json("work/stop/%s.json" % t, default=None)
+    if not isinstance(d, dict) or d.get("reason") != "user_cancelled":
+        d = {}
+    _STOP_CACHE["data"] = d
+    _STOP_CACHE["ts"] = now
+    return d
+
+
+def stop_ts(t):
+    try:
+        return int(stop_state(t).get("ts") or 0)
+    except Exception:
+        return 0
+
+
+def stopped_rids(t):
+    return set(str(x) for x in (stop_state(t).get("rids") or []))
+
+
+def is_stopped(t, rid, page_ts=0):
+    """这一轮是不是被用户手动停掉了：显式清单，或停止时刻前挂起的轮次。"""
+    s = stop_ts(t)
+    if not s:
+        return False
+    if str(rid) in stopped_rids(t):
+        return True
+    try:
+        return bool(page_ts) and int(page_ts) <= s + 2
+    except Exception:
+        return False
+
+
+def stop_notice(t):
+    """新停止事件只告知一次。说状态，不替模型下结论、不教它该怎么想。"""
+    s = stop_ts(t)
+    if not s:
+        return False
+    try:
+        seen = int(open(STOP_SEEN_FILE, encoding="utf-8").read().strip() or 0)
+    except Exception:
+        seen = 0
+    if s <= seen:
+        return False
+    try:
+        with open(STOP_SEEN_FILE, "w", encoding="utf-8") as f:
+            f.write(str(s))
+    except Exception:
+        pass
+    print("[user_stopped] 用户在手机上手动停掉了这个任务，停在原处："
+          "停止前挂起的那几轮不用交回执，也不要把它们写成完成。"
+          "这个窗口里之后出现的新记录，再接着处理。")
+    return True
 
 
 def flush_outbox_q():
@@ -776,23 +854,28 @@ def cmd_read(args):
     if not ok:
         print(msg)
         return 2
+    # 用户手动停止过的任务，第一次看到就讲清状态；只讲一次，不当成完成。
+    stop_notice(t)
     items = all_pending(t, fresh=True)
     pending = [p for _, _, p in items]
     name, page = (items[0][1], items[0][2]) if items else (None, None)
     stale = _LAST_STALE
+    stopped = _LAST_STOPPED
     if stale:
         write_stale_markers(t, _STALE_RIDS)
         print("[stale] 跳过 %d 份超过 ttl 未回执的轮次，墓碑在 work/stale/" % stale)
+    if stopped:
+        print("[stopped] 跳过 %d 份用户停止前挂起的轮次（不交回执、不报完成）" % stopped)
     if not page:
         # 兼容旧版单份 next_round.json（还没升级 APP 的窗口）
         legacy = raw_json("threads/%s/next_round.json" % t)
         if isinstance(legacy, dict) and legacy.get("rid"):
             lts = int(legacy.get("ts") or 0)
-            if not (lts and int(time.time()) - lts > STALE_ROUND_TTL):
+            if not (lts and int(time.time()) - lts > STALE_ROUND_TTL) and not is_stopped(t, legacy["rid"], lts):
                 print(build_view(legacy, t, 1, 1))
                 return 0
         # 队列状态用机器记号，不翻译成人话结论：空队列不等于这件活办完了。
-        print("[idle] queue_empty tid=%s stale=%d" % (t[:8], stale))
+        print("[idle] queue_empty tid=%s stale=%d stopped=%d" % (t[:8], stale, stopped))
         return 0
     try:
         pos = [p.get("rid") for p in pending].index(page.get("rid")) + 1
@@ -872,8 +955,14 @@ def cmd_write(args):
     t, page, name = current_page()
     rid = o.get("rid") or (page or {}).get("rid")
     if not rid:
+        if stop_ts(t):
+            print("这一轮已被用户在手机上手动停止，不用交回执，也没人收。")
+            return 0
         print("拿不到 rid，先 read")
         return 1
+    if is_stopped(t, str(rid), int((page or {}).get("ts") or 0)):
+        print("这一轮已被用户在手机上手动停止，不用交回执，也没人收。")
+        return 0
     sr = o.get("stop_reason") or (
         "ToolUse" if any(x.get("type") == "tool_call" for x in o["parts"]) else "EndTurn")
     body = json.dumps({"id": rid, "by": "desk", "thread": t,
@@ -917,6 +1006,7 @@ def cmd_wait(args):
     last = load_last()
     print("[wait] last=%s budget=%dmin tick=60s" % (last[:20] or "-", minutes))
     flush_outbox_q()
+    stop_notice(t)
 
     def find():
         return next_pending(t, skip_rid=last or None, fresh=True)
@@ -933,6 +1023,7 @@ def cmd_wait(args):
             print("这个窗口已被删掉。不是任务完成；去 Mika 新窗口复制新卡。")
             return 2
         flush_outbox_q()
+        stop_notice(t)
         name, page = find()
         if page:
             print("[round]")
