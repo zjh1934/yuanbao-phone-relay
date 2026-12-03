@@ -414,10 +414,8 @@ def inbox_pages(t):
             page = dict(o)
             page["rid"] = rid
             page["seq"] = o.get("ts", 0) * 1000
-            page.setdefault("task_step", 1)
-            page.setdefault("task_state", {"status": "working", "step": 1})
-            page.setdefault("output_shape", {})
-            page.setdefault("user", "")
+            # task_step / task_state / output_shape / user 是二开早期自造的
+            # 状态字段，v0.18 主路径已删，这里兜底也清掉：只留 Mika 原始请求。
             page["from_inbox"] = True
             return n, page
         except Exception:
@@ -795,6 +793,33 @@ def is_gone(t):
         return False
 
 
+def frame_file(t, b64, mime, sid=None):
+    """把一张图落到 frames/<tid8>/ 下的稳定路径。
+
+    有 screenshot_id 就按它命名：同一屏在多轮里指向同一个文件，跟上游
+    view_past_screens 按 screenshotId 回看同一屏是同一个语义（E 岗核实
+    screenshotId 是 Int，这里只当文件名用，不回写 id）。没有 sid 的
+    （用户贴的附件、读到的图片文件）按内容哈希命名。
+
+    只复用路径、不重复写盘；不去重、不丢弃——用户重复贴同一张图也照常带，
+    upstream 的 HistoryPruner.limitImages 本来就对用户消息整条豁免。
+    """
+    key = str(sid).strip() if sid not in (None, "", "-") else ""
+    digest = hashlib.sha256(b64.encode("ascii", "replace")).hexdigest()[:12]
+    ext = "jpg" if "jpeg" in (mime or "") else "png"
+    fn = ("s%s.%s" % (key, ext)) if key else ("a%s.%s" % (digest, ext))
+    d = os.path.join(FRAMES, (t or "no_tid")[:8])
+    try:
+        os.makedirs(d, exist_ok=True)
+        path = os.path.join(d, fn)
+        if not os.path.exists(path):
+            with open(path, "wb") as f:
+                f.write(base64.b64decode(b64))
+        return path
+    except Exception:
+        return None
+
+
 def build_view(page, t, pos=1, total=1):
     """把 Mika 这一轮原样摊开。只做搬运，不替模型判断该回什么。
 
@@ -813,27 +838,39 @@ def build_view(page, t, pos=1, total=1):
     out.append(page.get("system", "") or "（这一轮没给 system）")
     out.append("\n\n【这一轮能用的工具 · tools】\n")
     out.append(json.dumps(page.get("tools", []), ensure_ascii=False, indent=2))
-    out.append("\n【对话经过 · messages 全文：含上一步工具结果、控件树、截图】\n")
+    out.append("\n【对话经过 · messages 全文】\n")
     for i, m in enumerate(page.get("messages", [])):
         parts = []
         for p in m.get("parts", []):
             if p.get("type") == "image" and p.get("base64"):
-                os.makedirs(FRAMES, exist_ok=True)
-                sid = p.get("screenshot_id") or p.get("screenshotId") or "-"
-                fn = os.path.join(FRAMES, "%s_msg%02d_s%s.png" % (
-                    page.get("rid", "r")[:12], i, sid))
-                try:
-                    with open(fn, "wb") as f:
-                        f.write(base64.b64decode(p["base64"]))
+                sid = p.get("screenshot_id") or p.get("screenshotId")
+                fn = frame_file(t, p["base64"], p.get("mime"), sid)
+                if fn:
                     parts.append({"type": "image", "file": fn,
                                   "w": p.get("w"), "h": p.get("h"),
-                                  "screenshot_id": sid})
-                except Exception:
+                                  "screenshot_id": sid or "-"})
+                else:
                     parts.append({"type": "image", "note": "落盘失败"})
             else:
                 parts.append(p)
         out.append(json.dumps({"role": m.get("role"), "parts": parts},
                              ensure_ascii=False))
+    # 用户贴的截图在 messages 里只是一行「附件:/workspace/...jpg(403 KB)」，
+    # 画面由 APP 放在顶层 attachments。旧版 read 完全不摊开这一项，看图位
+    # 一直是空的，模型只能每轮重新读屏。这里和 image part 同口径落盘，
+    # 不讲解、不教学，只把 Mika 本来带过来的那一份图摆出来。
+    attachments = page.get("attachments") or []
+    if attachments:
+        out.append("\n【附件】\n")
+        for a in attachments:
+            if not a.get("base64"):
+                continue
+            fn = frame_file(t, a["base64"], a.get("mime"))
+            if fn:
+                out.append(json.dumps({"type": "image", "file": fn,
+                                       "name": a.get("name"),
+                                       "w": a.get("w"), "h": a.get("h")},
+                                      ensure_ascii=False))
     out.append("\n【回执 · 一段 JSON，rid 由 write 自己带上】\n"
                '{"parts":[{"type":"text","text":"..."}],"stop_reason":"EndTurn"}\n'
                '{"parts":[{"type":"tool_call","id":"c1","name":"...",'
