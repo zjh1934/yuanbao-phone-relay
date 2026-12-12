@@ -1,0 +1,3 @@
+{"ts":1797088264374,"level":"I","tag":"relay","msg":"门铃已接上（GitHub 条件请求）"}
+{"ts":1797088270851,"level":"I","tag":"relay","msg":"新建窗口先记下，等 setCurrent：0bc33686"}
+{"ts":1797117693391,"level":"I","tag":"start","msg":"devlog 启动，每 5 分钟合并上传"}
